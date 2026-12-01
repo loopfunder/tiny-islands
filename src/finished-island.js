@@ -3,7 +3,30 @@ import { SIDE_VECTOR } from './geometry.js';
 import { walkHeight } from './walk-ground.js';
 
 const radians = T.MathUtils.degToRad;
-const plain = new T.MeshStandardMaterial({roughness:.86});
+// Material grain lives in island space so repeated models keep a consistent scale on foot.
+function coastalMaterial(options, ground=false) {
+  const material = new T.MeshStandardMaterial(options);
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = 'varying vec3 coastPosition;\n' + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+        coastPosition=(instanceMatrix*vec4(position,1.0)).xyz;
+      #else
+        coastPosition=position;
+      #endif`);
+    shader.fragmentShader = `varying vec3 coastPosition;
+      float coastHash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+      float coastNoise(vec3 p){vec3 c=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+        return mix(mix(mix(coastHash(c),coastHash(c+vec3(1,0,0)),f.x),mix(coastHash(c+vec3(0,1,0)),coastHash(c+vec3(1,1,0)),f.x),f.y),
+                   mix(mix(coastHash(c+vec3(0,0,1)),coastHash(c+vec3(1,0,1)),f.x),mix(coastHash(c+vec3(0,1,1)),coastHash(c+1.),f.x),f.y),f.z);}
+      ` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        float wash=coastNoise(coastPosition*1.65);
+        float grain=coastNoise(coastPosition*${ground?'vec3(11.,8.,11.)':'vec3(14.,21.,12.)'});
+        diffuseColor.rgb*=${ground?'.67+.43*wash+.21*grain':'.83+.20*wash+.13*grain'};`);
+  };
+  material.customProgramCacheKey=()=>ground?'coastal-ground':'coastal-prop';
+  return material;
+}
+const plain = coastalMaterial({roughness:.86});
 const luminous = new T.MeshBasicMaterial();
 const unit = new Map();
 function geometry(shape, makePrism) {
@@ -79,7 +102,7 @@ export function buildFinishedIsland(group, island, makePrism) {
   const surface=new T.BufferGeometry();
   surface.setAttribute('position',new T.Float32BufferAttribute(faces,3));surface.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   surface.computeVertexNormals();
-  const ground=new T.Mesh(surface,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1}));
+  const ground=new T.Mesh(surface,coastalMaterial({vertexColors:true,side:T.DoubleSide,roughness:1},true));
   group.add(ground);ground.receiveShadow=true;ground.castShadow=true;
   for(const [x,y,z] of patches)for(let j=0;j<3;j++)put('pyramid',pick(['#79824d','#a1a16b','#747d47']),x+random()*.13,y+.08,z+random()*.13,.035,.15+random()*.16,.045,random()*20,random()*180,random()*25-12);
 
