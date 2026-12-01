@@ -1,0 +1,19 @@
+{
+  "id": "i004",
+  "title": "Saltwind Cove",
+  "dock": "south",
+  "land": [
+    {"size": [6, 2, 6], "position": [0, 7]},
+    {"size": [10, 2, 8], "position": [1, 0]},
+    {"size": [16, 2, 4], "position": [-2, -6]},
+    {"size": [4, 3, 8], "position": [-8, 0]}
+  ],
+  "primitives": [
+    {"shape": "cylinder", "size": [1, 2, 2], "position": [-8, 3, 1], "color": "#425464"},
+    {"shape": "cylinder", "size": [2, 1, 2], "position": [-8, 5, 1], "color": "#69a99d"},
+    {"shape": "sphere", "size": [1], "position": [-8, 7, 1], "color": "#ffedb6", "emissive": "#ffb84d"},
+    {"shape": "box", "size": [3, 2, 4], "position": [3, 2, -1], "color": "#e3d3aa"},
+    {"shape": "prism", "size": [4, 2, 5], "position": [3, 4, -1], "color": "#ae5544"},
+    {"shape": "box", "size": [4, 1, 1], "position": [-3, 2, -7], "color": "#837362"}
+  ]
+}
