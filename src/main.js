@@ -197,7 +197,18 @@ async function start() {
     $('island-map').focus({preventScroll:true});
     $('island-map').scrollIntoView({block:'start'});
   }
-  $('set-sail').onclick = () => visit(port);
+  const featured=entries.get('i004')?.island;
+  if(featured && featured.title==='Saltwind Cove' && viewer.walk){
+    const cover=document.querySelector('.cover');
+    const image=cover.querySelector('img');
+    image.src='./src/art/saltwind-harbour.jpg';
+    image.alt='Saltwind Cove as built: the rowing tender, keeper’s cottage and hourglass harbour light.';
+    const plate=document.createElement('a');plate.href='#walk-i004';plate.setAttribute('aria-label','Walk Saltwind Cove');
+    image.replaceWith(plate);plate.append(image);
+    cover.querySelector('figcaption').lastChild.textContent=' Saltwind Cove, from the harbour';
+    $('set-sail').textContent='Walk Saltwind Cove →';
+    $('set-sail').onclick=()=>{location.hash='walk-i004';};
+  }else $('set-sail').onclick = () => visit(port);
   $('port-copy').onclick = () => copyPort(port, $('port-copy'));
   $('next-port').onclick = () => visit(islands[(islands.indexOf(port) + 1) % islands.length]);
   for (const id of ['set-sail', 'port-copy', 'next-port']) $(id).disabled = false;

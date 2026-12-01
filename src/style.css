@@ -770,3 +770,12 @@ body.on-shore {overflow:hidden}
 .shore-pad {right:16px;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;user-select:none}
 .shore-pad button {width:43px;height:43px;margin:1px;padding:0}
 @media(max-width:520px){.shore-help{bottom:18px;left:9px;max-width:136px;font-size:12px}.shore-heading{left:9px;right:9px}.shore-pad{right:8px}}
+#shore-stops{position:absolute;bottom:68px;left:16px;display:flex;gap:3px;padding:3px;border-radius:4px;background:#fff6dfed}
+#shore-stops[hidden]{display:none}
+#shore-stops button{background:transparent;color:#25443c;border:0;padding:8px 10px;border-radius:3px;font:600 13px system-ui;cursor:pointer}
+#shore-stops button:hover,#shore-stops button:focus-visible{background:#d4ddc6}
+@media(max-width:520px){#shore-stops{left:9px;bottom:88px}#shore-stops button{padding:6px}}
+.cover>a{display:block}
+#shore-stops a{align-self:center;margin:0 6px;border-left:1px solid #a3ac96;padding:2px 0 2px 9px;color:#31554b;font:600 12px system-ui;text-decoration:none}
+@media(max-width:520px){#shore-stops a{margin:0 3px;padding-left:6px}}
+@media(max-width:520px){#shore-stops{top:114px;bottom:auto}.shore-help{margin:0;max-width:162px}.shore-heading small{max-width:185px;overflow-wrap:anywhere}}

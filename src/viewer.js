@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { finishIsland, isSaltwind } from './saltwind.js';
 import { shoreWalk } from './walk.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { dock, SIDE_VECTOR } from './geometry.js';
@@ -196,6 +197,7 @@ export function map3D(canvas, stage, islands, routes) {
     sprite.position.set(bx,by+1,bz);
     sprite.scale.set(7.2,7.2,1);
     group.add(sprite);
+    if(isSaltwind(island))finishIsland(group,draw,canvas);
   }
 
   for (const route of routes) {

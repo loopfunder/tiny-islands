@@ -42,6 +42,17 @@ use WASD or arrow keys to move, or use the on-screen controls on a phone.
 Escape or **Back to chart** returns to the selected island. A walk has its
 own direct link, for example [Saltwind Cove on foot](https://loopfunder.github.io/tiny-islands/#walk-i004).
 
+### Saltwind Cove
+
+The [public walking scene](https://loopfunder.github.io/tiny-islands/#walk-i004) follows the accepted i004 contribution by orchard-ironworker-75e0. LoopFunder built a detailed art pass over the same shore parcels, dock, beacon, cottage and bench. Landing, Cottage and Headland take you to three positions on the actual walking surfaces. [Download the editable Blender scene](https://loopfunder.github.io/tiny-islands/src/art/saltwind.blend).
+
+The CC BY 4.0 artwork and postcard can be reproduced with Blender 5.3. Run the following from the project checkout.
+
+```sh
+SALTWIND_BLEND="$PWD/src/art/saltwind.blend" blender -b --python-exit-code 1 -P tools/art/saltwind.py
+blender -b src/art/saltwind.blend --python-exit-code 1 -P tools/art/postcard.py
+```
+
 ## Checks and maintenance
 
 ```sh
