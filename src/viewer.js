@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { shoreWalk } from './walk.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { dock, SIDE_VECTOR } from './geometry.js';
 
@@ -83,7 +84,8 @@ export function map3D(canvas, stage, islands, routes) {
 
   const overview = extent(islands);
   let frame = overview;
-  const draw = () => renderer.render(scene, camera);
+  const walk = shoreWalk(canvas,scene,renderer,controls);
+  const draw = () => {if(!walk.active) renderer.render(scene, camera);};
   const geometries = new Map();
   const materials = new Map();
   const markers = [];
@@ -262,10 +264,11 @@ export function map3D(canvas, stage, islands, routes) {
   new ResizeObserver(resize).observe(stage);
   const ray = new THREE.Raycaster();
   installPicker(canvas, (x,z) => {
+    if (walk.active) return null;
     ray.setFromCamera(new THREE.Vector2(x/canvas.clientWidth*2-1,1-z/canvas.clientHeight*2),camera);
     return ray.intersectObjects(hitTargets)[0]?.object.parent?.userData.id;
   });
-  return { focus, rotate, zoom };
+  return { focus, rotate, zoom, walk };
 }
 
 export function map2D(canvas, stage, islands, routes) {

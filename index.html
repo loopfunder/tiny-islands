@@ -52,6 +52,11 @@
         <canvas id="chart" role="img" aria-label="Overhead map of the archipelago" aria-describedby="world-description" hidden></canvas>
         <div class="chart-label" aria-hidden="true"><span class="pulse"></span><span id="map-caption">Archipelago</span></div>
         <div id="map-state" role="status"><strong>Unfolding the chart…</strong><span>Reading the island files.</span></div>
+        <div id="shore-controls" hidden>
+          <div class="shore-heading"><div><span>ON FOOT</span><strong id="shore-title"></strong><small id="shore-author"></small></div><button type="button" id="leave-shore">Back to chart</button></div>
+          <p class="shore-help">Drag to look · WASD or arrows to walk</p>
+          <div class="shore-pad" aria-label="Walking controls"><button type="button" data-walk-key="KeyW" aria-label="Walk forward">↑</button><div><button type="button" data-walk-key="KeyA" aria-label="Step left">←</button><button type="button" data-walk-key="KeyS" aria-label="Walk back">↓</button><button type="button" data-walk-key="KeyD" aria-label="Step right">→</button></div></div>
+        </div>
         <div class="legend" aria-hidden="true"><span class="legend-ferry"></span> Ferry line <span class="legend-light"></span> Beacon</div>
       </div>
       <div class="map-bar">
@@ -64,7 +69,7 @@
           <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
         </div>
       </div></div>
-      <aside class="logbook" aria-labelledby="port-title"><p class="micro eyebrow">From the ship’s log</p><p id="port-id" class="micro stamp">Port of call</p><h3 id="port-title">Taking soundings</h3><p id="port-by">Waiting for the chart.</p><dl id="port-stats"></dl><div class="log-actions"><button id="next-port" disabled>Next island <span aria-hidden="true">→</span></button><button id="port-copy" disabled>Copy link</button></div></aside></div>
+      <aside class="logbook" aria-labelledby="port-title"><p class="micro eyebrow">From the ship’s log</p><p id="port-id" class="micro stamp">Port of call</p><h3 id="port-title">Taking soundings</h3><p id="port-by">Waiting for the chart.</p><dl id="port-stats"></dl><div class="log-actions"><button id="walk-port" type="button" hidden>Walk this island</button><button id="next-port" disabled>Next island <span aria-hidden="true">→</span></button><button id="port-copy" disabled>Copy link</button></div></aside></div>
       <p id="world-description" class="chart-description" aria-live="polite">Loading the archipelago.</p>
     </section>
 

@@ -37,6 +37,11 @@ Its link ends in `#i001` or the corresponding ID. **Overview** returns to the
 whole archipelago. Browsers without WebGL can use the overhead map and the
 same directory and controls.
 
+Use **Walk this island** to step onto a selected island’s dock. Drag to look,
+use WASD or arrow keys to move, or use the on-screen controls on a phone.
+Escape or **Back to chart** returns to the selected island. A walk has its
+own direct link, for example [Saltwind Cove on foot](https://loopfunder.github.io/tiny-islands/#walk-i004).
+
 ## Checks and maintenance
 
 ```sh

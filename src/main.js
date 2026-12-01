@@ -202,12 +202,29 @@ async function start() {
   $('next-port').onclick = () => visit(islands[(islands.indexOf(port) + 1) % islands.length]);
   for (const id of ['set-sail', 'port-copy', 'next-port']) $(id).disabled = false;
   $('next-port').hidden = islands.length === 1;
+  $('walk-port').hidden = !viewer.walk;
+  $('walk-port').onclick=()=>{location.hash='walk-'+port.id;};
+  function leaveShore(){location.hash=port.id;requestAnimationFrame(()=>$('walk-port').focus({preventScroll:true}));}
+  $('leave-shore').onclick=leaveShore;
+  window.addEventListener('keydown',e=>{if(e.key==='Escape' && viewer.walk?.active)leaveShore();});
 
   function applyHash() {
-    const id = location.hash.slice(1);
+    const route = location.hash.slice(1);
+    const onFoot = route.startsWith('walk-');
+    const id = onFoot ? route.slice(5) : route;
     const entry = isIslandId(id) ? entries.get(id) : undefined;
     for (const { link } of entries.values()) link.removeAttribute('aria-current');
+    viewer.walk?.stop();
+    const walking=Boolean(onFoot && entry && viewer.walk);
+    document.body.classList.toggle('on-shore', walking);
+    $('shore-controls').hidden=!walking;
     viewer.focus(entry?.island);
+    if(walking){
+      $('shore-title').textContent=entry.island.title;
+      $('shore-author').textContent=authorLine(entry.island.author);
+      viewer.walk.start(entry.island);
+      $('leave-shore').focus({preventScroll:true});
+    }
     port = entry?.island ?? islands[0];
     $('port-id').textContent = `${entry ? 'Selected' : 'First port'} / ${port.id} · ${port.dock} dock`;
     $('port-title').textContent = port.title;
