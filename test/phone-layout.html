@@ -1,0 +1,73 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tiny Islands phone regression</title>
+<p id="result">Running</p>
+<script type="module">
+// Serve the project, including its local registry, and open test/phone-layout.html.
+const result = document.querySelector('#result');
+const frame = document.createElement('iframe');
+frame.style.cssText = 'height:400px;border:0;display:block';
+document.body.append(frame);
+const check = (ok, message) => { if (!ok) throw Error(message); };
+const next = () => new Promise(resolve => requestAnimationFrame(resolve));
+try {
+  for (const width of [320,375,480]) {
+    frame.style.width = width+'px';
+    await new Promise(resolve => {
+      frame.onload = resolve;
+      frame.src = '../?width='+width+'#i001';
+    });
+    const doc = frame.contentDocument;
+    const view = frame.contentWindow;
+    const el = id => doc.getElementById(id);
+    for (let i=0; i<180 && !doc.querySelector('.entry[aria-current]'); i++) await next();
+    check(doc.querySelector('[href="#i001"][aria-current]'), 'deep link failed at '+width);
+    const stage = el('stage');
+    const long = 'W'.repeat(60);
+    el('map-caption').textContent = long;
+    el('world-description').textContent = long+', 240 square metres of land.';
+    const right = stage.getBoundingClientRect().right;
+    check(el('map-caption').getBoundingClientRect().right <= right,'clipped title at '+width);
+    check(el('world-description').scrollWidth <= el('world-description').clientWidth+1,'clipped description at '+width);
+    check(el('zoom-in').getBoundingClientRect().right <= right,'clipped controls at '+width);
+    check(doc.documentElement.scrollWidth === width, 'page overflows at '+width);
+    const canvas = el('world').hidden ? el('chart') : el('world');
+    result.dataset.mode = canvas.id;
+    check(view.getComputedStyle(canvas).touchAction.includes('pan-y'),'vertical swipe blocked');
+    const link = doc.querySelector('[href="#i003"]');
+    link.focus();
+    link.click();
+    for (let i=0; i<60 && !link.hasAttribute('aria-current'); i++) await next();
+    check(link.hasAttribute('aria-current'), 'directory link failed');
+    const box = stage.getBoundingClientRect();
+    check(box.top < view.innerHeight && box.bottom > 0,'selected map still off screen at '+width);
+    doc.getElementById('overview').click();
+    if (canvas === el('chart')) {
+      const target = doc.querySelector('[href="#i002"]');
+      target.click();
+      for (let i=0; i<60 && !target.hasAttribute('aria-current'); i++) await next();
+      view.history.replaceState(null,'',view.location.pathname+view.location.search);
+      const r = canvas.getBoundingClientRect();
+      function pointer(type,id,offset) {
+        canvas.dispatchEvent(new view.PointerEvent(type,{pointerType:'touch',pointerId:id,isPrimary:id===1,
+          clientX:r.left+r.width/2+offset,clientY:r.top+r.height/2,button:0,bubbles:true}));
+      }
+      pointer('pointerdown',1,-20);
+      pointer('pointerdown',2,0);
+      pointer('pointerup',2,0);
+      pointer('pointerup',1,-20);
+      check(!view.location.hash,'two-finger gesture selected an island');
+      pointer('pointerdown',1,0);
+      pointer('pointerup',1,0);
+      check(view.location.hash === '#i002','single tap missed the focused island');
+      el('overview').click();
+    }
+    check(!view.location.hash && view.location.pathname.endsWith('/'), 'overview lost the project URL');
+  }
+  result.textContent = 'PASS';
+} catch (error) {
+  result.textContent = 'FAIL '+error.message;
+} finally {
+  frame.remove();
+}
+</script>

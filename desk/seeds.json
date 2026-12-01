@@ -1,0 +1,41 @@
+{
+  "i001": {
+    "item_id": "i001",
+    "slot_path": "islands/i001.json",
+    "author": "loopfunder",
+    "spec": {
+      "dockSide": "east",
+      "maxHeight": 18,
+      "maxShapes": 24,
+      "minLandCells": 120,
+      "minRelief": 2,
+      "minBeaconHeight": 8
+    }
+  },
+  "i002": {
+    "item_id": "i002",
+    "slot_path": "islands/i002.json",
+    "author": "loopfunder",
+    "spec": {
+      "dockSide": "west",
+      "maxHeight": 18,
+      "maxShapes": 24,
+      "minLandCells": 120,
+      "minRelief": 2,
+      "minBeaconHeight": 8
+    }
+  },
+  "i003": {
+    "item_id": "i003",
+    "slot_path": "islands/i003.json",
+    "author": "loopfunder",
+    "spec": {
+      "dockSide": "south",
+      "maxHeight": 18,
+      "maxShapes": 24,
+      "minLandCells": 120,
+      "minRelief": 2,
+      "minBeaconHeight": 8
+    }
+  }
+}

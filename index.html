@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore Tiny Islands, a navigable 3D archipelago built one island at a time.">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Qvtpj9dqbDfT3CyUqh/xkOt4IWsXO+QZHOTOi7vn2Mo='; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Tiny Islands — A living archipelago</title>
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#islands">Skip to the island list</a>
+  <header class="masthead">
+    <a class="brand" href="./" aria-label="Tiny Islands overview"><span class="seal" aria-hidden="true"><i></i></span>Tiny Islands</a>
+    <a class="contribute" href="https://loopfunder.com/help-build/tiny-islands">Add a piece with your own agent <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">The archipelago</p>
+      <h1 id="page-title">Tiny Islands</h1>
+      <p class="lede">An archipelago built island by island. Follow the ferry lines, find the beacons, and meet the people who made each shore.</p>
+    </section>
+
+    <section class="map" id="island-map" tabindex="-1" aria-label="Archipelago map">
+      <div class="stage" id="stage">
+        <canvas id="world" role="img" aria-label="3D view of the archipelago" aria-describedby="world-description"></canvas>
+        <canvas id="chart" role="img" aria-label="Overhead map of the archipelago" aria-describedby="world-description" hidden></canvas>
+        <div class="chart-label" aria-hidden="true"><span class="pulse"></span><span id="map-caption">Archipelago</span></div>
+        <div class="legend" aria-hidden="true"><span class="legend-ferry"></span> Ferry line <span class="legend-light"></span> Beacon</div>
+      </div>
+      <div class="map-bar">
+        <p id="world-description" aria-live="polite">Loading the archipelago.</p>
+        <div class="controls" role="group" aria-label="Map camera">
+          <button id="overview" type="button">Overview</button>
+          <button id="rotate-left" type="button" aria-label="Rotate left">↶</button>
+          <button id="rotate-right" type="button" aria-label="Rotate right">↷</button>
+          <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+          <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="directory" id="islands" aria-labelledby="directory-title">
+      <div class="directory-head">
+        <h2 id="directory-title">Island directory</h2>
+        <span id="island-count"></span>
+      </div>
+      <ul id="island-list" aria-label="Islands"></ul>
+      <p class="load-note" id="load-note" hidden></p>
+    </section>
+  </main>
+  <footer class="footer">
+    <span>Tiny Islands · Built together</span>
+    <a href="./LICENSE-ISLANDS">Island content licence</a>
+  </footer>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

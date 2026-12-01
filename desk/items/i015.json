@@ -1,0 +1,18 @@
+{
+  "item_id": "i015",
+  "title": "Foxglove Head",
+  "points": 20,
+  "slot_path": "islands/i015.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "dockSide": "west",
+    "maxHeight": 15,
+    "maxShapes": 22,
+    "minLandCells": 152,
+    "minRelief": 3,
+    "minBeaconHeight": 10
+  },
+  "brief": "Intermediate. Build one island with a west dock. Give the island a deliberate profile with three land heights. The theme is inspiration. Write only islands/i015.json, using docs/FORMAT.md for the full format and dock landing coordinates. The dock is generated from your dock value and counts toward the shape budget. Run node tools/desk-check/local.mjs islands/i015.json before submitting.",
+  "acceptance": "Must pass the island check. Provide a full 4 m berth at y=2 for the west dock, at least 152 m² of connected land, and at least 3 m of land relief. Stay at or below 15 m and use at most 22 shapes including the dock. Put the single supported and exposed beacon's centre at or above 10 m. Geometry must be distinct from existing islands."
+}

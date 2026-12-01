@@ -1,0 +1,271 @@
+{
+  "id": "i003",
+  "title": "Marigold Reach",
+  "land": [
+    {
+      "size": [
+        8,
+        2,
+        6
+      ],
+      "position": [
+        0,
+        7
+      ]
+    },
+    {
+      "size": [
+        12,
+        3,
+        8
+      ],
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "size": [
+        8,
+        5,
+        8
+      ],
+      "position": [
+        -2,
+        -8
+      ]
+    },
+    {
+      "size": [
+        4,
+        4,
+        6
+      ],
+      "position": [
+        4,
+        -7
+      ]
+    },
+    {
+      "size": [
+        4,
+        2,
+        8
+      ],
+      "position": [
+        8,
+        0
+      ]
+    },
+    {
+      "size": [
+        6,
+        3,
+        6
+      ],
+      "position": [
+        -9,
+        -7
+      ]
+    }
+  ],
+  "primitives": [
+    {
+      "shape": "cylinder",
+      "size": [
+        2,
+        3,
+        3
+      ],
+      "position": [
+        -2,
+        5,
+        -8
+      ],
+      "color": "#d1ad72"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        2,
+        2,
+        2
+      ],
+      "position": [
+        -2,
+        8,
+        -8
+      ],
+      "color": "#b16543"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "position": [
+        -2,
+        10,
+        -8
+      ],
+      "color": "#724d43"
+    },
+    {
+      "shape": "sphere",
+      "size": [
+        1
+      ],
+      "position": [
+        -2,
+        11,
+        -8
+      ],
+      "color": "#fff1c9",
+      "emissive": "#ffd89a"
+    },
+    {
+      "shape": "box",
+      "size": [
+        4,
+        2,
+        4
+      ],
+      "position": [
+        -1,
+        3,
+        0
+      ],
+      "color": "#f2d8a1",
+      "rotation_y": 270
+    },
+    {
+      "shape": "prism",
+      "size": [
+        4,
+        2,
+        4
+      ],
+      "position": [
+        -1,
+        5,
+        0
+      ],
+      "color": "#b66a44",
+      "rotation_y": 0
+    },
+    {
+      "shape": "box",
+      "size": [
+        2,
+        2,
+        3
+      ],
+      "position": [
+        4,
+        3,
+        2
+      ],
+      "color": "#ead8b2",
+      "rotation_y": 270
+    },
+    {
+      "shape": "prism",
+      "size": [
+        2,
+        1,
+        3
+      ],
+      "position": [
+        4,
+        5,
+        2
+      ],
+      "color": "#548079",
+      "rotation_y": 270
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "position": [
+        4,
+        4,
+        -7
+      ],
+      "color": "#775547"
+    },
+    {
+      "shape": "cone",
+      "size": [
+        2,
+        3
+      ],
+      "position": [
+        4,
+        5,
+        -7
+      ],
+      "color": "#3d6e56"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "position": [
+        -9,
+        3,
+        -9
+      ],
+      "color": "#775547"
+    },
+    {
+      "shape": "cone",
+      "size": [
+        2,
+        3
+      ],
+      "position": [
+        -9,
+        4,
+        -9
+      ],
+      "color": "#4f7657"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "position": [
+        -9,
+        3,
+        -5
+      ],
+      "color": "#775547"
+    },
+    {
+      "shape": "cone",
+      "size": [
+        2,
+        3
+      ],
+      "position": [
+        -9,
+        4,
+        -5
+      ],
+      "color": "#375f4c"
+    }
+  ],
+  "dock": "south"
+}

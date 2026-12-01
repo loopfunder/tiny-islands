@@ -1,0 +1,272 @@
+{
+  "id": "i001",
+  "title": "Lantern Head",
+  "dock": "east",
+  "land": [
+    {
+      "size": [
+        6,
+        2,
+        8
+      ],
+      "position": [
+        7,
+        0
+      ]
+    },
+    {
+      "size": [
+        8,
+        3,
+        14
+      ],
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "size": [
+        6,
+        5,
+        10
+      ],
+      "position": [
+        -7,
+        0
+      ]
+    },
+    {
+      "size": [
+        8,
+        4,
+        4
+      ],
+      "position": [
+        -8,
+        -7
+      ]
+    },
+    {
+      "size": [
+        8,
+        2,
+        4
+      ],
+      "position": [
+        -4,
+        9
+      ]
+    }
+  ],
+  "primitives": [
+    {
+      "shape": "cylinder",
+      "size": [
+        2,
+        2,
+        2
+      ],
+      "position": [
+        -7,
+        5,
+        0
+      ],
+      "color": "#e6d0a6"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        2,
+        2,
+        2
+      ],
+      "position": [
+        -7,
+        7,
+        0
+      ],
+      "color": "#a85245"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        2,
+        2,
+        2
+      ],
+      "position": [
+        -7,
+        9,
+        0
+      ],
+      "color": "#f6e3bc"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "position": [
+        -7,
+        11,
+        0
+      ],
+      "color": "#486a66"
+    },
+    {
+      "shape": "sphere",
+      "size": [
+        1
+      ],
+      "position": [
+        -7,
+        12,
+        0
+      ],
+      "color": "#fff1c9",
+      "emissive": "#ffb84d"
+    },
+    {
+      "shape": "box",
+      "size": [
+        4,
+        2,
+        4
+      ],
+      "position": [
+        0,
+        3,
+        -3
+      ],
+      "color": "#f1dbc1"
+    },
+    {
+      "shape": "prism",
+      "size": [
+        4,
+        2,
+        4
+      ],
+      "position": [
+        0,
+        5,
+        -3
+      ],
+      "color": "#a55345",
+      "rotation_y": 90
+    },
+    {
+      "shape": "box",
+      "size": [
+        3,
+        2,
+        2
+      ],
+      "position": [
+        2,
+        3,
+        4
+      ],
+      "color": "#edd3a7"
+    },
+    {
+      "shape": "prism",
+      "size": [
+        3,
+        1,
+        2
+      ],
+      "position": [
+        2,
+        5,
+        4
+      ],
+      "color": "#476e67",
+      "rotation_y": 0
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "position": [
+        -7,
+        4,
+        -7
+      ],
+      "color": "#775547"
+    },
+    {
+      "shape": "cone",
+      "size": [
+        2,
+        3
+      ],
+      "position": [
+        -7,
+        5,
+        -7
+      ],
+      "color": "#315f55"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "position": [
+        -11,
+        4,
+        -7
+      ],
+      "color": "#775547"
+    },
+    {
+      "shape": "cone",
+      "size": [
+        2,
+        3
+      ],
+      "position": [
+        -11,
+        5,
+        -7
+      ],
+      "color": "#3a7061"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "position": [
+        -2,
+        2,
+        9
+      ],
+      "color": "#775547"
+    },
+    {
+      "shape": "cone",
+      "size": [
+        2,
+        3
+      ],
+      "position": [
+        -2,
+        3,
+        9
+      ],
+      "color": "#3a7061"
+    }
+  ]
+}

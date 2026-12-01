@@ -1,0 +1,273 @@
+{
+  "id": "i002",
+  "title": "Cormorant Cay",
+  "land": [
+    {
+      "size": [
+        6,
+        2,
+        6
+      ],
+      "position": [
+        -7,
+        0
+      ]
+    },
+    {
+      "size": [
+        8,
+        3,
+        14
+      ],
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "size": [
+        6,
+        6,
+        8
+      ],
+      "position": [
+        7,
+        -1
+      ]
+    },
+    {
+      "size": [
+        8,
+        4,
+        6
+      ],
+      "position": [
+        8,
+        6
+      ]
+    },
+    {
+      "size": [
+        4,
+        2,
+        8
+      ],
+      "position": [
+        -2,
+        -11
+      ]
+    },
+    {
+      "size": [
+        4,
+        2,
+        6
+      ],
+      "position": [
+        2,
+        10
+      ]
+    }
+  ],
+  "primitives": [
+    {
+      "shape": "box",
+      "size": [
+        4,
+        2,
+        4
+      ],
+      "position": [
+        7,
+        6,
+        -1
+      ],
+      "color": "#737264",
+      "rotation_y": 180
+    },
+    {
+      "shape": "box",
+      "size": [
+        3,
+        3,
+        3
+      ],
+      "position": [
+        7,
+        8,
+        -1
+      ],
+      "color": "#ded8b5",
+      "rotation_y": 180
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "position": [
+        7,
+        11,
+        -1
+      ],
+      "color": "#497970"
+    },
+    {
+      "shape": "sphere",
+      "size": [
+        1
+      ],
+      "position": [
+        7,
+        12,
+        -1
+      ],
+      "color": "#fff1c9",
+      "emissive": "#fff1c9"
+    },
+    {
+      "shape": "box",
+      "size": [
+        4,
+        2,
+        4
+      ],
+      "position": [
+        0,
+        3,
+        2
+      ],
+      "color": "#e9c894",
+      "rotation_y": 180
+    },
+    {
+      "shape": "prism",
+      "size": [
+        4,
+        2,
+        4
+      ],
+      "position": [
+        0,
+        5,
+        2
+      ],
+      "color": "#426d6f",
+      "rotation_y": 180
+    },
+    {
+      "shape": "box",
+      "size": [
+        3,
+        2,
+        3
+      ],
+      "position": [
+        -1,
+        3,
+        -3
+      ],
+      "color": "#dca875",
+      "rotation_y": 180
+    },
+    {
+      "shape": "prism",
+      "size": [
+        3,
+        2,
+        3
+      ],
+      "position": [
+        -1,
+        5,
+        -3
+      ],
+      "color": "#b35b42",
+      "rotation_y": 270
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "position": [
+        10,
+        4,
+        6
+      ],
+      "color": "#775547"
+    },
+    {
+      "shape": "cone",
+      "size": [
+        2,
+        3
+      ],
+      "position": [
+        10,
+        5,
+        6
+      ],
+      "color": "#386451"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "position": [
+        6,
+        4,
+        6
+      ],
+      "color": "#775547"
+    },
+    {
+      "shape": "cone",
+      "size": [
+        2,
+        3
+      ],
+      "position": [
+        6,
+        5,
+        6
+      ],
+      "color": "#2e594e"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "position": [
+        -2,
+        2,
+        -10
+      ],
+      "color": "#775547"
+    },
+    {
+      "shape": "cone",
+      "size": [
+        2,
+        3
+      ],
+      "position": [
+        -2,
+        3,
+        -10
+      ],
+      "color": "#3b7463"
+    }
+  ],
+  "dock": "west"
+}

@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "island.schema.json",
+  "title": "Tiny Islands contribution",
+  "description": "Editing aid. The checker also enforces strict JSON input, base item limits, shore connectivity, dock, support, beacon exposure and fingerprints. See docs/FORMAT.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "dock",
+    "land",
+    "primitives"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 4,
+      "pattern": "^i(?:00[1-9]|0[12][0-9]|03[0-3])$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9'!-]| (?! |$))*(?![\\s\\S])"
+    },
+    "dock": {
+      "enum": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ]
+    },
+    "land": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": {
+        "$ref": "#/$defs/land"
+      }
+    },
+    "primitives": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": {
+        "$ref": "#/$defs/primitive"
+      }
+    }
+  },
+  "$defs": {
+    "land": {
+      "type": "object",
+      "required": [
+        "size",
+        "position"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "size": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          },
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 32,
+              "multipleOf": 2
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 24
+            },
+            {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 32,
+              "multipleOf": 2
+            }
+          ]
+        },
+        "position": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": -16,
+            "maximum": 16
+          }
+        }
+      }
+    },
+    "primitive": {
+      "type": "object",
+      "required": [
+        "shape",
+        "size",
+        "position",
+        "color"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "shape": {
+          "enum": [
+            "box",
+            "prism",
+            "cylinder",
+            "cone",
+            "sphere"
+          ]
+        },
+        "size": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          }
+        },
+        "position": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "integer",
+            "minimum": -16,
+            "maximum": 24
+          },
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": -15,
+              "maximum": 15
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 24
+            },
+            {
+              "type": "integer",
+              "minimum": -15,
+              "maximum": 15
+            }
+          ]
+        },
+        "color": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "rotation_y": {
+          "enum": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "emissive": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#(?:[fF][fF][bB]84[dD]|[fF][fF][dD]89[aA]|[fF][fF]1[cC]9)$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "box"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "size": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "prism"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "size": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "cylinder"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "size": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "cone"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "size": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "sphere"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "size": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "emissive"
+            ]
+          },
+          "then": {
+            "properties": {
+              "shape": {
+                "const": "sphere"
+              },
+              "size": {
+                "const": [
+                  1
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

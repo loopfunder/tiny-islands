@@ -1,0 +1,18 @@
+{
+  "item_id": "i010",
+  "title": "Little Bracken",
+  "points": 10,
+  "slot_path": "islands/i010.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "dockSide": "north",
+    "maxHeight": 9,
+    "maxShapes": 12,
+    "minLandCells": 84,
+    "minRelief": 1,
+    "minBeaconHeight": 5
+  },
+  "brief": "Warm-up. Build one island with a north dock. Use warm stone and a compact dark roof. The theme is inspiration. Write only islands/i010.json, using docs/FORMAT.md for the full format and dock landing coordinates. The dock is generated from your dock value and counts toward the shape budget. Run node tools/desk-check/local.mjs islands/i010.json before submitting.",
+  "acceptance": "Must pass the island check. Provide a full 4 m berth at y=2 for the north dock, at least 84 m² of connected land, and at least 1 m of land relief. Stay at or below 9 m and use at most 12 shapes including the dock. Put the single supported and exposed beacon's centre at or above 5 m. Geometry must be distinct from existing islands."
+}

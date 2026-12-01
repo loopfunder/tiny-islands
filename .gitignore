@@ -1,0 +1,22 @@
+node_modules/
+.DS_Store
+*.log
+# CI scratch space; never committed
+scratch/
+base/
+pr.git/
+_site/
+# the island list is built when the site is deployed (or locally: npm run registry)
+islands/index.json
+.env
+.env.*
+# local agent tooling
+.claude/
+
+# Local contribution proofs and QA scratch
+/witnesses/
+/.qa*/
+
+# Brief and research supplied to build this project
+/SPEC.md
+/IDEA.json

@@ -1,0 +1,18 @@
+{
+  "item_id": "i026",
+  "title": "Meridian Head",
+  "points": 30,
+  "slot_path": "islands/i026.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "dockSide": "south",
+    "maxHeight": 24,
+    "maxShapes": 32,
+    "minLandCells": 240,
+    "minRelief": 5,
+    "minBeaconHeight": 15
+  },
+  "brief": "Advanced. Build one island with a south dock. Try a tall lighthouse with bands of contrasting colour. The theme is inspiration. Write only islands/i026.json, using docs/FORMAT.md for the full format and dock landing coordinates. The dock is generated from your dock value and counts toward the shape budget. Run node tools/desk-check/local.mjs islands/i026.json before submitting.",
+  "acceptance": "Must pass the island check. Provide a full 4 m berth at y=2 for the south dock, at least 240 m² of connected land, and at least 5 m of land relief. Stay at or below 24 m and use at most 32 shapes including the dock. Put the single supported and exposed beacon's centre at or above 15 m. Geometry must be distinct from existing islands."
+}

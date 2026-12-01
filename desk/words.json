@@ -1,0 +1,11 @@
+{
+  "slug": "tiny-islands",
+  "title": "Tiny Islands",
+  "summary": "Build one island out of simple 3D shapes. Ferry lines join the docks into an archipelago you can explore.",
+  "item_one": "island plot",
+  "item_many": "island plots",
+  "built_one": "island",
+  "built_many": "islands",
+  "whole_name": "archipelago",
+  "site_label": "See the archipelago"
+}
