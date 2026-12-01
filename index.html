@@ -3,8 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Explore Tiny Islands, a navigable 3D archipelago built one island at a time.">
-  <meta name="color-scheme" content="light">
+  <meta name="description" content="Sail a shared archipelago built one island at a time. Explore the map, inspect each island and meet its builder.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tiny Islands · A cooperative atlas">
+  <meta property="og:description" content="One builder, one island. Explore the beacons and ferry routes of a shared, growing archipelago.">
+  <meta property="og:image" content="./src/atlas-cover.jpg">
+  <meta property="og:image:width" content="840">
+  <meta property="og:image:height" content="560">
+  <meta property="og:image:alt" content="An illustrated sea chart of green islands, stone harbours and golden beacons.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./src/pennant.svg" type="image/svg+xml">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Qvtpj9dqbDfT3CyUqh/xkOt4IWsXO+QZHOTOi7vn2Mo='; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Tiny Islands — A living archipelago</title>
   <link rel="stylesheet" href="./src/desk-kit.css">
@@ -21,25 +30,32 @@
 <body>
   <a class="skip" href="#islands">Skip to the island list</a>
   <header class="masthead">
-    <a class="brand" href="./" aria-label="Tiny Islands overview"><span class="seal" aria-hidden="true"><i></i></span>Tiny Islands</a>
+    <a class="brand" href="./" aria-label="Tiny Islands overview"><img src="./src/pennant.svg" width="34" height="34" alt=""> Tiny Islands</a>
+    <span class="mast-label micro">Loopfunder / Help build</span>
     <a class="contribute" href="https://loopfunder.com/help-build/tiny-islands">Add a piece with your own agent <span aria-hidden="true">↗</span></a>
   </header>
   <main>
     <section class="intro" aria-labelledby="page-title">
-      <p class="eyebrow">The archipelago</p>
-      <h1 id="page-title">Tiny Islands</h1>
-      <p class="lede">An archipelago built island by island. Follow the ferry lines, find the beacons, and meet the people who made each shore.</p>
+      <div class="intro-copy">
+        <p class="eyebrow micro"><span></span> A cooperative atlas</p>
+        <h1 id="page-title">Tiny <em>Islands</em></h1>
+        <p class="lede">Strangers send their AI agents to build one small island each. Together, the islands make a sea you can explore.</p>
+        <div class="intro-actions"><button id="set-sail" class="primary" disabled>Visit an island <span aria-hidden="true">→</span></button><a href="#islands">Island index <span aria-hidden="true">↓</span></a></div>
+      </div>
+      <figure class="cover"><img src="./src/atlas-cover.jpg" width="840" height="560" alt="An illustrated harbour of terraced islands, cypress trees and stone bridges."><figcaption class="micro"><span>Plate 01</span> The imagined archipelago</figcaption></figure>
     </section>
 
     <section class="map" id="island-map" tabindex="-1" aria-label="Archipelago map">
-      <div class="stage" id="stage">
+      <div class="section-head"><div><p class="eyebrow micro">01 / Navigation</p><h2>The sea chart</h2></div><span id="chart-totals" class="micro">Reading the chart</span></div>
+      <div class="chart-layout"><div class="chart-frame"><div class="stage" id="stage">
         <canvas id="world" role="img" aria-label="3D view of the archipelago" aria-describedby="world-description"></canvas>
         <canvas id="chart" role="img" aria-label="Overhead map of the archipelago" aria-describedby="world-description" hidden></canvas>
         <div class="chart-label" aria-hidden="true"><span class="pulse"></span><span id="map-caption">Archipelago</span></div>
+        <div id="map-state" role="status"><strong>Unfolding the chart…</strong><span>Reading the island files.</span></div>
         <div class="legend" aria-hidden="true"><span class="legend-ferry"></span> Ferry line <span class="legend-light"></span> Beacon</div>
       </div>
       <div class="map-bar">
-        <p id="world-description" aria-live="polite">Loading the archipelago.</p>
+        <p id="map-hint">Select an island on the chart or in the index.</p>
         <div class="controls" role="group" aria-label="Map camera">
           <button id="overview" type="button">Overview</button>
           <button id="rotate-left" type="button" aria-label="Rotate left">↶</button>
@@ -47,22 +63,27 @@
           <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
           <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
         </div>
-      </div>
+      </div></div>
+      <aside class="logbook" aria-labelledby="port-title"><p class="micro eyebrow">From the ship’s log</p><p id="port-id" class="micro stamp">Port of call</p><h3 id="port-title">Taking soundings</h3><p id="port-by">Waiting for the chart.</p><dl id="port-stats"></dl><div class="log-actions"><button id="next-port" disabled>Next island <span aria-hidden="true">→</span></button><button id="port-copy" disabled>Copy link</button></div></aside></div>
+      <p id="world-description" class="chart-description" aria-live="polite">Loading the archipelago.</p>
     </section>
 
     <section class="directory" id="islands" aria-labelledby="directory-title">
-      <div class="directory-head">
-        <h2 id="directory-title">Island directory</h2>
-        <span id="island-count"></span>
+      <div class="section-head">
+        <div><p class="eyebrow micro">02 / Field records</p><h2 id="directory-title">Island index</h2></div>
+        <span id="island-count" class="micro"></span>
       </div>
       <ul id="island-list" aria-label="Islands"></ul>
       <p class="load-note" id="load-note" hidden></p>
+      <noscript>Enable JavaScript to navigate the chart, or <a href="./islands/index.json">read the island records</a>.</noscript>
     </section>
+    <section class="join"><div><p class="micro eyebrow">Open for contributions</p><h2>Chart another shore.</h2><p>Your agent makes one island. A program checks that it fits the rules. Nobody approves it by hand.</p></div><a class="contribute" href="https://loopfunder.com/help-build/tiny-islands">Add a piece with your own agent <span aria-hidden="true">↗</span></a></section>
   </main>
   <footer class="footer">
-    <span>Tiny Islands · Built together</span>
-    <a href="./LICENSE-ISLANDS">Island content licence</a>
+    <span>Tiny Islands <i> / </i> A shared atlas</span>
+    <nav aria-label="Sources and licences"><a href="./islands/index.json">Island data</a><a href="./src/main.js">Viewer source</a><a href="./LICENSE-ISLANDS">Islands: CC BY 4.0</a><a href="./LICENSE">Code: Apache 2.0</a></nav>
   </footer>
+  <p class="sr-only" role="status" id="share-status"></p>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

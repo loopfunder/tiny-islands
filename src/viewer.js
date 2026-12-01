@@ -4,7 +4,7 @@ import { dock, SIDE_VECTOR } from './geometry.js';
 
 const grass = [0x73986b, 0x83a977, 0x6c947e, 0x95a882];
 const slopes = [0x557865, 0x5c8163, 0x4a746d, 0x668269];
-const sea = 0x153944;
+const sea = 0x254e54;
 
 function terrainColors(island, h) {
   const n = (Number(island.id.slice(1)) - 1) % grass.length;
@@ -14,12 +14,12 @@ function terrainColors(island, h) {
 }
 
 function extent(islands) {
-  if (!islands.length) return { x: 0, z: 0, span: 56 };
+  if (!islands.length) return { x: 0, z: 0, width: 56, depth: 56 };
   const xs = islands.map(i => i.center.x);
   const zs = islands.map(i => i.center.z);
   const minX = Math.min(...xs), maxX = Math.max(...xs);
   const minZ = Math.min(...zs), maxZ = Math.max(...zs);
-  return { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2, span: Math.hypot(maxX-minX+31, maxZ-minZ+33) * 1.23 };
+  return { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2, width: maxX-minX+44, depth: maxZ-minZ+44 };
 }
 
 function makePrism(w, h, d) {
@@ -34,7 +34,7 @@ function makePrism(w, h, d) {
 }
 
 function focusSize(island, overview) {
-  return island ? { x:island.center.x, z:island.center.z, span: 45 } : overview;
+  return island ? { x:island.center.x, z:island.center.z, width:45, depth:45, span:45 } : overview;
 }
 
 function installPicker(canvas, picked) {
@@ -140,7 +140,7 @@ export function map3D(canvas, stage, islands, routes) {
   floor.rotation.x = -Math.PI/2;
   floor.position.set(overview.x,-.12,overview.z);
   scene.add(floor);
-  const grid = new THREE.GridHelper(650,65,0x315962,0x25505a);
+  const grid = new THREE.GridHelper(650,65,0x41676a,0x355d61);
   grid.position.set(overview.x,-.08,overview.z);
   scene.add(grid);
 
@@ -221,7 +221,10 @@ export function map3D(canvas, stage, islands, routes) {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w,h,false);
-    const aspect = w/h, half = frame.span / (2 * Math.min(1,aspect));
+    const aspect = w/h;
+    const horizontal = frame.width * .884 + frame.depth * .468;
+    const vertical = (frame.width * .468 + frame.depth * .884) * .5 + 9;
+    const half = frame === overview ? .52 * Math.max(horizontal/aspect, vertical) : frame.span / (2 * Math.min(1,aspect));
     camera.left = -half*aspect;
     camera.right = half*aspect;
     camera.top = half;
@@ -281,10 +284,12 @@ export function map2D(canvas, stage, islands, routes) {
     canvas.width = Math.floor(w*pixelRatio);
     canvas.height = Math.floor(h*pixelRatio);
     ctx.scale(pixelRatio,pixelRatio);
-    ctx.fillStyle = '#153944';
+    ctx.fillStyle = '#254e54';
     ctx.fillRect(0,0,w,h);
     ctx.translate(w/2,h/2);
-    scale = Math.min(w,h)*zoom / view.span;
+    const horizontal = Math.abs(Math.cos(angle))*view.width + Math.abs(Math.sin(angle))*view.depth;
+    const vertical = Math.abs(Math.sin(angle))*view.width + Math.abs(Math.cos(angle))*view.depth;
+    scale = zoom * (view === overview ? .96 * Math.min(w/horizontal,h/vertical) : Math.min(w,h)/view.span);
     ctx.scale(scale,scale);
     ctx.rotate(angle);
     ctx.translate(-view.x,-view.z);

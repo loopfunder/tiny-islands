@@ -32,7 +32,9 @@ function safeIsland(entry, data) {
 async function loadIslands() {
   const response = await fetch(new URL('../islands/index.json', import.meta.url));
   if (!response.ok) throw new Error('Island directory is unavailable.');
-  const entries = registryEntries(await response.json());
+  const index = await response.json();
+  if (!Array.isArray(index?.islands)) throw new Error('Island directory is invalid.');
+  const entries = registryEntries(index);
   const results = await Promise.allSettled(entries.map(async e => {
     const response = await fetch(new URL(`../${e.file}`, import.meta.url));
     if (!response.ok) return null;
@@ -40,6 +42,27 @@ async function loadIslands() {
   }));
   const islands = results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []);
   return { islands, missing: entries.length - islands.length };
+}
+
+function islandSeal(island) {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const seal = document.createElementNS(namespace, 'svg');
+  seal.setAttribute('class', 'island-seal');
+  seal.setAttribute('viewBox', '-22 -22 44 44');
+  seal.setAttribute('aria-hidden', 'true');
+  function draw(tag, attributes) {
+    const shape = document.createElementNS(namespace, tag);
+    for (const [key, value] of Object.entries(attributes)) shape.setAttribute(key, value);
+    seal.append(shape);
+  }
+  draw('circle', {r: 20, fill: '#315957', stroke: '#a9ba9c', 'stroke-width': .55});
+  draw('circle', {r: 17.8, fill: 'none', stroke: '#779a8e', 'stroke-width': .3});
+  for (const {size: [width, height, depth], position: [east, south]} of island.land) {
+    draw('rect', {x: east-width/2, y: south-depth/2, width, height: depth, fill: ['#d9c89c', '#b7bd8b', '#90aa7d', '#729274'][Math.min(3,height-1)]});
+  }
+  const [east,,south] = island.beacon.position;
+  draw('circle', {cx: east, cy: south, r: 2, fill: '#ffcb78', stroke: '#724c30', 'stroke-width': .8});
+  return seal;
 }
 
 function addEntry(island) {
@@ -62,14 +85,66 @@ function addEntry(island) {
   }
   label(labels, '', island.id);
   label(labels, '', `${island.dock} dock`);
-  link.append(labels);
+  link.append(labels, islandSeal(island));
   label(link, 'entry-name', island.title);
   label(link, 'entry-by', authorLine(island.author));
-  label(link, 'entry-stats', `${island.area} m² land · ${island.height} m high · ${island.shapes} shapes`);
+  const stats = document.createElement('dl');
+  stats.className = 'stats';
+  fillStats(stats, island);
+  link.append(stats);
   const item = document.createElement('li');
-  item.append(link);
+  item.className = 'record';
+  const foot = document.createElement('div');
+  foot.className = 'record-foot';
+  const source = document.createElement('a');
+  source.href = `./${island.file}`;
+  source.textContent = 'Source file';
+  source.setAttribute('aria-label', `${island.title} source file`);
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  copy.className = 'copy';
+  copy.textContent = 'Copy link';
+  copy.setAttribute('aria-label', `Copy link to ${island.title}`);
+  copy.onclick = () => copyPort(island, copy);
+  foot.append(source, copy);
+  item.append(link, foot);
   list.append(item);
   return link;
+}
+
+function fillStats(parent, island) {
+  parent.replaceChildren();
+  for (const [name, value] of [['Land', `${island.area} m²`], ['Height', `${island.height} m`], ['Shapes', island.shapes]]) {
+    const group = document.createElement('div');
+    const term = document.createElement('dt');
+    const number = document.createElement('dd');
+    term.textContent = name;
+    number.textContent = value;
+    group.append(term, number);
+    parent.append(group);
+  }
+}
+
+async function copyPort(island, button) {
+  const url = new URL(`#${island.id}`, location.href);
+  try {
+    await navigator.clipboard.writeText(url.href);
+    button.textContent = 'Copied';
+    $('share-status').textContent = `Copied the link to ${island.title}.`;
+    setTimeout(() => { button.textContent = 'Copy link'; }, 1800);
+  } catch {
+    window.prompt(`Copy this link to ${island.title}`, url.href);
+  }
+}
+
+function state(title, text) {
+  const panel = $('map-state');
+  panel.firstElementChild.textContent = title;
+  panel.lastElementChild.textContent = text;
+  $('port-title').textContent = title;
+  $('port-by').textContent = text;
+  $('map-hint').textContent = 'The chart controls are idle.';
+  for (const button of document.querySelectorAll('.controls button')) button.disabled = true;
 }
 
 function note(text) {
@@ -83,8 +158,9 @@ async function start() {
     data = await loadIslands();
   } catch {
     $('world-description').textContent = 'The island directory could not load.';
-    note('If you are previewing locally, run npm run registry -- --local and open the site through a static server.');
-    for (const button of document.querySelectorAll('.controls button')) button.disabled = true;
+    $('chart-totals').textContent = 'Chart unavailable';
+    state('Chart unavailable', 'The island directory could not load. Refresh to try again.');
+    note('The island records are temporarily unavailable.');
     return;
   }
   const { islands, missing } = data;
@@ -92,7 +168,18 @@ async function start() {
   const entries = new Map(islands.map(i => [i.id, { island: i, link: addEntry(i) }]));
   $('island-count').textContent = `${islands.length} ${islands.length === 1 ? 'island' : 'islands'}`;
   if (missing) note(`${missing} ${missing === 1 ? 'island could' : 'islands could'} not be displayed.`);
-  if (!islands.length && !missing) note('The directory has no islands yet.');
+  const connected = routes.filter(route => route.connected).length;
+  $('chart-totals').textContent = `${$('island-count').textContent} / ${connected} ferry ${connected === 1 ? 'route' : 'routes'}`;
+  if (!islands.length) {
+    if (missing) $('chart-totals').textContent = 'Chart unavailable';
+    const title = missing ? 'Islands unavailable' : 'Uncharted waters';
+    const message = missing ? 'The island files could not be read. Try refreshing.' : 'No islands yet. Add the first shore with your own agent.';
+    state(title, message);
+    $('world-description').textContent = message;
+    if (!missing) note(message);
+    return;
+  }
+  $('map-state').hidden = true;
 
   const stage = $('stage');
   let viewer;
@@ -104,11 +191,29 @@ async function start() {
     viewer = map2D($('chart'), stage, islands, routes);
   }
 
+  let port;
+  function visit(island) {
+    location.hash = island.id;
+    $('island-map').focus({preventScroll:true});
+    $('island-map').scrollIntoView({block:'start'});
+  }
+  $('set-sail').onclick = () => visit(port);
+  $('port-copy').onclick = () => copyPort(port, $('port-copy'));
+  $('next-port').onclick = () => visit(islands[(islands.indexOf(port) + 1) % islands.length]);
+  for (const id of ['set-sail', 'port-copy', 'next-port']) $(id).disabled = false;
+  $('next-port').hidden = islands.length === 1;
+
   function applyHash() {
     const id = location.hash.slice(1);
     const entry = isIslandId(id) ? entries.get(id) : undefined;
     for (const { link } of entries.values()) link.removeAttribute('aria-current');
     viewer.focus(entry?.island);
+    port = entry?.island ?? islands[0];
+    $('port-id').textContent = `${entry ? 'Selected' : 'First port'} / ${port.id} · ${port.dock} dock`;
+    $('port-title').textContent = port.title;
+    $('port-by').textContent = authorLine(port.author);
+    fillStats($('port-stats'), port);
+    document.title = entry ? `${port.title} · Tiny Islands` : 'Tiny Islands — A living archipelago';
     $('map-caption').textContent = entry ? entry.island.title : 'Archipelago';
     if (entry) {
       const { island, link } = entry;
@@ -134,6 +239,7 @@ async function start() {
   });
   window.addEventListener('hashchange', applyHash);
   applyHash();
+  if (entries.has(location.hash.slice(1))) $('island-map').scrollIntoView({block:'start'});
 }
 
 start();
