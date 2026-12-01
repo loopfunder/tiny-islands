@@ -1,0 +1,24 @@
+{
+  "i004": {
+    "sha256": "f6680e597f1ddd05360847cb739a4675126fc0f48f29652d76420e017a77d60d",
+    "spec": {
+      "dockSide": "south",
+      "maxHeight": 9,
+      "maxShapes": 12,
+      "minLandCells": 84,
+      "minRelief": 1,
+      "minBeaconHeight": 5
+    }
+  },
+  "i005": {
+    "sha256": "c31bc3edc46854a1dc4172297afeec90fef0830040b556b9c1c35fc33d0b0609",
+    "spec": {
+      "dockSide": "east",
+      "maxHeight": 9,
+      "maxShapes": 12,
+      "minLandCells": 84,
+      "minRelief": 1,
+      "minBeaconHeight": 5
+    }
+  }
+}
