@@ -85,7 +85,7 @@ export function harborWeather(scene,renderer){
   flock.visible=false;scene.add(flock);let active=false,start=0;
   return {
     enter(i){
-      if(!isSaltwind(i))return;
+      if(!i.art && !isSaltwind(i))return;
       active=true;start=performance.now();sky.visible=light.visible=flock.visible=true;
       sky.position.set(i.center.x,0,i.center.z);
       light.position.set(i.center.x-17,25,i.center.z+18);light.target.position.set(i.center.x,1,i.center.z);

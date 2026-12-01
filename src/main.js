@@ -1,3 +1,4 @@
+import { artError } from './art-format.js';
 import { authorLine, bounds, ferryRoutes, islandCenter, isIslandId, registryEntries, SHAPE_ARITY, SIDES } from './geometry.js';
 import { map2D, map3D } from './viewer.js';
 
@@ -25,7 +26,7 @@ function safeIsland(entry, data) {
   if (!beacon) return null;
   const height = bounds(beacon).y1;
   const area = data.land.reduce((total, { size: [w,,d] }) => total + w*d, 0);
-  return { ...entry, dock: data.dock, land: data.land, primitives: data.primitives, beacon, height, area,
+  return { ...entry, ...(data.art && !artError(data) ? {art:data.art} : {}), dock: data.dock, land: data.land, primitives: data.primitives, beacon, height, area,
     shapes: data.land.length + data.primitives.length + 1, center: islandCenter(entry.id) };
 }
 

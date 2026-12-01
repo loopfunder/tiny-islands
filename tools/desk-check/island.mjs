@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { bounds, dock, HALF_TILE, INNER_EDGE, islandId, isIslandId, SHAPE_ARITY, SIDES, SIDE_VECTOR, SLOT_COUNT } from '../../src/geometry.js';
 import { decodeUtf8, readLimitedFile, finish, safeText, summary } from './lib/common.mjs';
+import { artError } from '../../src/art-format.js';
 import { parseStrictJson } from './lib/strict-json.mjs';
 import { shapeFingerprint } from './lib/fingerprint.mjs';
 
@@ -15,7 +16,7 @@ export const MAX_SHAPES = 32;
 const MAX_HEIGHT = 24;
 const CELL_WIDTH = HALF_TILE * 2;
 const CELL_COUNT = CELL_WIDTH ** 2;
-const TEXT_KEYS = ['id', 'title', 'dock', 'land', 'primitives'];
+const TEXT_KEYS = ['id', 'title', 'dock', 'land', 'primitives', 'art'];
 const LIGHTS = new Set(['#ffb84d', '#fff1c9', '#ffd89a']);
 const seeds = new Set(['i001', 'i002', 'i003']);
 
@@ -226,6 +227,11 @@ export function checkIsland(input, { expectedId, spec, existing = [] } = {}) {
     if (!supportAt(prop, props, cells)) {
       return fail(`primitive ${prop.index+1}: no support under its bottom centre; place it on a flat part or four level land cells`);
     }
+  }
+
+  if(Object.hasOwn(island,'art')) {
+    const problem=artError(island,spec.maxHeight);
+    if(problem)return fail(problem);
   }
 
   // Registry input is trusted, but the lookup also has a fixed upper bound.

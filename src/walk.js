@@ -14,9 +14,9 @@ export function shoreWalk(canvas, scene, renderer, controls) {
   const haze = new THREE.FogExp2(0xc2dfdc,.009);
   const originalSky=scene.background, originalFog=scene.fog;
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(1250,1250), new THREE.ShaderMaterial({
-    uniforms:{time:{value:0},origin:{value:new THREE.Vector2()},harbor:{value:0}}, vertexShader:`
+    uniforms:{time:{value:0},origin:{value:new THREE.Vector2()},harbor:{value:0},shelves:{value:Array.from({length:32},()=>new THREE.Vector4())},shelfCount:{value:0}}, vertexShader:`
       varying vec3 world; void main(){world=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);}`,
-    fragmentShader:`varying vec3 world;uniform float time;uniform vec2 origin;uniform float harbor;
+    fragmentShader:`varying vec3 world;uniform float time;uniform vec2 origin;uniform float harbor;uniform vec4 shelves[32];uniform int shelfCount;
       float shore(vec2 p, vec2 b){vec2 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,q.y),0.);}
       void main(){
         vec2 p=world.xz;float dist=distance(cameraPosition.xz,p);
@@ -25,7 +25,7 @@ export function shoreWalk(canvas, scene, renderer, controls) {
         vec3 water=mix(vec3(.067,.28,.29),vec3(.22,.48,.45),ripple*.76);
         if(harbor>.5){
           vec2 q=p-origin;
-          float edge=min(min(shore(q-vec2(0.,7.),vec2(3.0)),shore(q-vec2(1.,0.),vec2(5.,4.))),min(shore(q-vec2(-2.,-6.),vec2(8.,2.)),shore(q-vec2(-8.,0.),vec2(2.,4.))));
+          float edge=1000.;for(int i=0;i<32;i++){if(i>=shelfCount)break;vec4 box=shelves[i];edge=min(edge,shore(q-box.xy,box.zw));}
           float bob=.12*sin(q.x*2.+time)+.08*sin(q.y*2.7-time*.8);
           float lace=1.-smoothstep(.035,.14,abs(edge-1.25+bob));
           lace+=.38*(1.-smoothstep(.035,.13,abs(edge-1.79+bob*1.8)))*(.6+.4*sin(q.x+q.y-time));
@@ -68,19 +68,32 @@ export function shoreWalk(canvas, scene, renderer, controls) {
   }
   function start(next){
     stop();island=next;controls.enabled=false;canvas.style.touchAction='none';
-    sea.material.uniforms.harbor.value=isSaltwind(island)?1:0;sea.material.uniforms.origin.value.set(island.center.x,island.center.z);
+    const scenic=!!island.art||isSaltwind(island);
+    sea.material.uniforms.harbor.value=scenic?1:0;
+    sea.material.uniforms.shelfCount.value=island.land.length;
+    island.land.forEach(({position:[x,z],size:[w,,d]},i)=>sea.material.uniforms.shelves.value[i].set(x,z,w/2,d/2));
+    sea.material.uniforms.origin.value.set(island.center.x,island.center.z);
     weather.enter(island);scene.background=sky;scene.fog=haze;sea.visible=true;sea.position.x=island.center.x;sea.position.z=island.center.z;
     const [dx,dz]=SIDE_VECTOR[island.dock];
     camera.position.set(island.center.x+dx*15,3.65,island.center.z+dz*15);
     const [bx,by,bz]=island.beacon.position;
     const facing=new THREE.Vector3(bx-15*dx, by+.6-camera.position.y, bz-15*dz).normalize();
     yaw=Math.atan2(-facing.x,-facing.z);pitch=Math.max(-.15,Math.min(.32,Math.asin(facing.y)));
-    const scenic=isSaltwind(island);
     const locations={
       landing:[0,15,-1.8,4.1,.1],
       cottage:[-.75,2.7,3.3,3.55,.85],
       headland:[-8,-3.3,-8,6.15,1],
     };
+    const buttons=[...document.querySelectorAll('[data-stop]')];
+    buttons.forEach((button,i)=>{
+      const key=button.dataset.stop,view=island.art?.views[i];
+      button.textContent=view?.[0]??(key[0].toUpperCase()+key.slice(1));
+      if(view)locations[key]=view.slice(1).map(v=>v/100);
+    });
+    const source=document.querySelector('#shore-stops a');
+    source.href=island.art?'./islands/'+island.id+'.json':'./src/art/saltwind.blend';
+    source.textContent=island.art?'Island file ↓':'Blender ↓';
+    canvas.dataset.finishedPlot=island.art?island.id:'';
     function moveTo(name){
       const [x,z,tx,ty,tz]=locations[name], h=walkHeight(island,x,z);
       if(h===null)return;

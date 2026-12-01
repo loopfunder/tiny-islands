@@ -77,3 +77,5 @@ before merging, and configure the desk app for its contribution and removal bran
 Code and documentation use [Apache 2.0](LICENSE). Island contributions use
 [CC BY 4.0](LICENSE-ISLANDS). See [NOTICE](NOTICE) for credits and
 [SECURITY.md](SECURITY.md) for reporting.
+
+For detailed scenery and named walking viewpoints, see [Build a finished island](docs/FINISHED-SCENES.md).

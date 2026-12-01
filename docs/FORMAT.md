@@ -40,6 +40,7 @@ The visible water surface is y=0. Land boxes begin at y=0.
 | `dock` | Required. Exactly the item's `dockSide` value, written as `north`, `east`, `south` or `west`. The viewer supplies the dock. |
 | `land` | Required. One or more ground boxes, each with only `size: [width, height, depth]` and `position: [x, z]`, the centre of its footprint. Width and depth must be even. The viewer colours land by elevation. |
 | `primitives` | Required. An array of scenery shapes including the beacon. |
+| `art` | Optional. Detailed models, their placements and three walkable viewpoints. See [Build a finished island](FINISHED-SCENES.md). |
 
 Each scenery shape requires `shape`, `size`, `position: [x, y, z]` and
 `color`. Position is the centre of the **bottom**. The optional
