@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "catalog": "islands",
+  "index": "islands/index.json",
+  "checker": "island.mjs",
+  "stage": "island",
+  "registry": "build-islands-index.mjs",
+  "seedIds": [
+    "i001",
+    "i002",
+    "i003"
+  ],
+  "specs": false,
+  "pages": [
+    "index.html",
+    "src",
+    "vendor",
+    "islands",
+    "LICENSE",
+    "LICENSE-ISLANDS",
+    "NOTICE"
+  ]
+}

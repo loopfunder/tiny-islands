@@ -450,7 +450,7 @@ test('maximum submission and populated registry complete inside the CLI budget',
     {cwd:root,encoding:'utf8',timeout:20000});
   assert.ifError(gate.error);
   assert.equal(gate.status,1);
-  assert.match(gate.stdout,/too large to verify: file exceeds 203 bytes/);
+  assert.match(gate.stdout,/change list too large to verify \(max 203 bytes\)/);
 });
 
 test('all three seed islands retain their identity under every planar symmetry in real open slots', () => {
