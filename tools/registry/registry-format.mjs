@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { credit, addedCredit } from './history.mjs';
+import { writeBoardPreviews } from './board-previews.mjs';
 import { loadProject } from '../desk-check/lib/common.mjs';
 // Builds islands/index.json from the island files and the git history. The file
 // is never committed: .github/workflows/main.yml builds it when the site is
@@ -94,6 +95,7 @@ export function main() {
     }
     return;
   }
+  writeBoardPreviews(ROOT, index);
   if (prev !== next) writeFileSync(target, next);
   console.log(`islands/index.json: ${index.islands.length} islands${prev === next ? ' (unchanged)' : ''}`);
 }
