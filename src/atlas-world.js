@@ -2,6 +2,7 @@ import { isIslandId, islandId, islandCenter, SLOT_COUNT } from './geometry.js';
 import { LiveAtlas, claimUrl, desk, poll, readDesk, relative, stateLabel } from './atlas-live.js';
 import { playback } from './atlas-replay.js';
 import { presence } from './atlas-presence.js';
+import { boardSummary, builtIslands, countLine } from './atlas-count.js';
 
 const el = id => document.getElementById(id);
 const make = (tag, text) => { const node=document.createElement(tag); node.textContent=text; return node; };
@@ -12,17 +13,23 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 export function startLiveAtlas({loadIslands,showIslands}) {
   const world = new LiveAtlas(), briefs = new Map();
   let data, sceneSignature, sceneIslands=[], gridSignature, stripSignature, detailSignature, selected, frame, player, peers;
-  let replaying=false, connected=false, viewers=[], visitorsWanted=!reduced.matches;
+  let replaying=false, connected=false, viewers=[], visitorsWanted=!reduced.matches, board=null;
 
-  function current() { return data ? world.islands() : []; }
+  function current() { return data ? builtIslands(world.islands(), new Set(briefs.keys()), board) : []; }
+  function count() { el('atlas-count').textContent = data ? countLine(current(), new Set(briefs.keys()), board) : ''; }
+  async function readBoard() {
+    try { const next=boardSummary(await readDesk(desk('board'),AbortSignal.timeout(8000))); if (next) board=next; }
+    catch { /* Keep the last board, or none: the line then states published islands only. */ }
+    reconcile();
+  }
   function rowFor(id) {
     const island = current().find(i=>i.id===id);
     if (island) return {state:'built',island};
     if (world.marker(id)) return world.marker(id);
-    if (!world.removed.has(id) && data?.listed.includes(id)) return {state:'unavailable'};
+    if (!world.removed.has(id) && data?.listed.includes(id) && !board?.ids.has(id)) return {state:'unavailable'};
     return briefs.has(id) ? {state:'open'} : {state:'unlisted'};
   }
-  const states = {open:'Open',built:'Built',unavailable:'Awaiting island file',unlisted:'',accepted:'Awaiting publication',claimed:'Claimed',submitted:'Checking',checked:'In review',agreeing:'Agreeing',historical:'Earlier island',empty:''};
+  const states = {open:'Open',built:'Built',unavailable:'Awaiting island file',unlisted:'',accepted:'Awaiting publication',claimed:'Claimed',submitted:'Checking',checked:'In review',agreeing:'Agreeing',historical:'Awaiting publication',empty:''};
   function imagePath(id,state) {
     if (!data) return;
     if (state==='built' && data.listed.includes(id)) return './thumbs/'+id+'.svg';
@@ -134,6 +141,7 @@ export function startLiveAtlas({loadIslands,showIslands}) {
       sceneSignature=sig; sceneIslands=islands;
     }
     if (replaying) player?.updateEnd();
+    count();
     paint();
   }
   const readLocal=poll(async(signal,cancelled)=>{
@@ -155,7 +163,9 @@ export function startLiveAtlas({loadIslands,showIslands}) {
   const readActivity=poll(async(signal,cancelled)=>{
     const url=desk('activity'); if (world.cursor!==null) url.searchParams.set('since',world.cursor);
     const page=await readDesk(url,signal); if (cancelled.aborted) return;
+    const fresh=page.events?.length>0 && world.cursor!==null;
     world.activity(page); connected=true; reconcile();
+    if (fresh) void readBoard();
   },()=>{ connected=false; world.live.clear(); reconcile(); });
   function visibility() {
     const on=!document.hidden;
@@ -184,4 +194,5 @@ export function startLiveAtlas({loadIslands,showIslands}) {
   addEventListener('pagehide',()=>{readLocal(false);readActivity(false);peers.enable(false);});
   addEventListener('pageshow',visibility); document.addEventListener('visibilitychange',visibility);
   visibility();
+  void readBoard();
 }

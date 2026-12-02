@@ -23,10 +23,19 @@ test('an island appears from published geometry; claims, release and removal fol
   assert.deepEqual(w.islands(),[installed,p]);
   read(null,[{kind:'removed',seq:2,item_id:'i007'}],'3');assert.deepEqual(w.islands(),[installed]);
 });
-test('replay distinguishes lost islands from present scenery and ends at the published map',()=>{
+test('replay leaves removed islands out; a refill arrives as a normal placement',()=>{
   const p=replaySteps([installed],[{id:'i001'},{id:'i007'}],[{item_id:'i007',accepted_at:'2025-01-01',removed_at:'2025-01-02'}]);
-  assert.equal(p.frame(0).count,0);assert.deepEqual(p.frame(2).outlines,['i007']);
-  assert.deepEqual(p.frame(p.steps.length).islands,[installed]);assert.deepEqual(p.frame(p.steps.length).outlines,[]);
+  assert.equal(p.frame(0).count,0);
+  assert.equal(p.steps.some(s=>s.id==='i007'),false);
+  for(let n=0;n<=p.steps.length;n++) assert.deepEqual(p.frame(n).outlines,[]);
+  assert.deepEqual(p.frame(p.steps.length).islands,[installed]);
+  const refill={id:'i004',author:'~second',title:'New harbour'};
+  const r=replaySteps([installed,refill],[{id:'i001'},{id:'i004'}],[
+    {item_id:'i004',accepted_at:'2025-01-01',removed_at:'2025-01-02',handle:'~first'},
+    {item_id:'i004',accepted_at:'2025-01-03',removed_at:null,handle:'~second'}]);
+  assert.deepEqual(r.steps.map(s=>[s.id,s.row.handle]),[['i001',undefined],['i004','~second']]);
+  assert.equal(r.steps.some(s=>s.remove),false);
+  assert.deepEqual(r.frame(1).islands,[installed]);assert.deepEqual(r.frame(2).islands,[installed,refill]);
 });
 
 test('a removed island never reappears from a stale Pages read',()=>{

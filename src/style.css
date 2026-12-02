@@ -185,6 +185,12 @@ button:disabled {
   margin: 15px 0 20px;
 }
 
+.count-line {
+  margin: -4px 0 22px;
+  min-height: 1.4em;
+  letter-spacing: .08em;
+}
+
 .intro-actions,.log-actions {
   display: flex;
   align-items: center;

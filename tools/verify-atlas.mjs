@@ -77,7 +77,7 @@ try {
     const seek=n=>bar.evaluate((e,n)=>{e.value=String(n);e.dispatchEvent(new Event('input'));},n);
     const max=Number(await bar.getAttribute('max'));let historical=false;
     for(let n=1;n<=max;n++){await seek(n);historical ||= await page.locator('#berth-grid [data-state=historical]').count()>0;}
-    assert.ok(historical);assert.equal(await page.locator('#berth-grid [data-state=built]').count(),registry.islands.length);
+    assert.equal(historical,false,'a removed island must not appear in the replay');assert.equal(await page.locator('#berth-grid [data-state=built]').count(),registry.islands.length);
     assert.deepEqual(await page.locator('#berth-grid [data-slot]').evaluateAll(els=>els.map(e=>[e.dataset.slot,e.dataset.state])),liveLayout);
     await page.locator('#speed').selectOption('16');
     await page.locator('#play').click();await page.clock.runFor(20);await page.locator('#play').click();
