@@ -1,4 +1,5 @@
-import { buildFinishedIsland } from './finished-island.js';
+import { buildFinishedIsland, coastalMaterial } from './finished-island.js';
+import { cornerRadius, edgeSegments, fitToSize, footprint, insetTriangle, roundBox } from './shapes.js';
 import * as THREE from 'three';
 import { finishIsland, isSaltwind } from './saltwind.js';
 import { shoreWalk } from './walk.js';
@@ -36,6 +37,83 @@ function makePrism(w, h, d) {
   return geometry;
 }
 
+// A box of the exact given size with eased edges. Land keeps a square foot at
+// the waterline so the shore meets the sea cleanly.
+function roundedBox(size, kind, grounded) {
+  const seg = kind === 'land' ? 4 : 3, n = edgeSegments(seg);
+  const made = new THREE.BoxGeometry(...size, n, n, n);
+  const position = made.attributes.position, normal = made.attributes.normal;
+  roundBox(position.array, normal.array, size, cornerRadius(size, kind), seg);
+  if (grounded) {
+    // Square the foot: vertices in the lower rounded band return to the grid.
+    const bottom = -size[1]/2, band = cornerRadius(size, kind);
+    const source = new THREE.BoxGeometry(...size, n, n, n).attributes.position.array;
+    for (let i = 0; i < position.count; i++) {
+      const y = source[i*3+1];
+      if (y <= bottom + band + 1e-6) {
+        position.array[i*3+1] = Math.max(y, bottom);
+        const nx = normal.array[i*3], nz = normal.array[i*3+2], len = Math.hypot(nx, nz);
+        normal.array[i*3+1] = len ? 0 : -1;
+        if (len) { normal.array[i*3] = nx/len; normal.array[i*3+2] = nz/len; }
+      }
+    }
+  }
+  return made;
+}
+
+// Same base, apex and depth as makePrism, with a small bevel on every edge.
+function bevelledPrism(w, h, d) {
+  const { points, bevel } = insetTriangle(w, h, Math.min(.14, Math.min(w, h, d)*.1));
+  const depth = Math.max(.01, d - 2*bevel);
+  const made = new THREE.ExtrudeGeometry(new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y))),
+    { depth, bevelEnabled:true, bevelThickness:bevel, bevelSize:bevel, bevelSegments:2, curveSegments:1 });
+  fitToSize(made.attributes.position.array, [w, h, d]);
+  made.computeVertexNormals();
+  return made;
+}
+
+// Soft rectangular occlusion pad: dark in the middle, fading out past the edge.
+function occlusionTexture() {
+  const size = 64, canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d'), image = ctx.createImageData(size, size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const u = Math.abs((x + .5)/size*2 - 1), v = Math.abs((y + .5)/size*2 - 1);
+    const outside = Math.hypot(Math.max(u - .42, 0), Math.max(v - .42, 0)) / .58;
+    const a = Math.max(0, 1 - outside);
+    image.data[(y*size + x)*4 + 3] = Math.round(255 * a*a*(3 - 2*a));
+  }
+  ctx.putImageData(image, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+// Chart water: slow depth variation, a soft shelf around each island and broad light on the swell.
+function chartWater(islands) {
+  const centers = Array.from({length:33}, () => new THREE.Vector2(1e5, 1e5));
+  islands.slice(0, 33).forEach((island, i) => centers[i].set(island.center.x, island.center.z));
+  return new THREE.ShaderMaterial({
+    uniforms: { centers:{value:centers}, deep:{value:new THREE.Color(0x1b4046)}, open:{value:new THREE.Color(sea)},
+      shelf:{value:new THREE.Color(0x2f6463)}, glint:{value:new THREE.Color(0x6f9e98)} },
+    vertexShader: 'varying vec2 p;void main(){vec4 w=modelMatrix*vec4(position,1.);p=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader: `varying vec2 p;uniform vec2 centers[33];uniform vec3 deep,open,shelf,glint;
+      float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+      float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+      void main(){
+        float near=0.;
+        for(int i=0;i<33;i++)near=max(near,1.-smoothstep(10.,21.,distance(p,centers[i])));
+        float swell=.6*n(p*.045)+.4*n(p*.17+3.);
+        vec3 c=mix(deep,open,.6+.4*swell);
+        c=mix(c,shelf,near*near*.85);
+        float g=smoothstep(.62,.9,n(p*vec2(.07,.16)+swell*1.5));
+        c=mix(c,glint,g*.07*(1.-near*.6));
+        gl_FragColor=vec4(c,1.);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
 function focusSize(island, overview) {
   return island ? { x:island.center.x, z:island.center.z, width:45, depth:45, span:45 } : overview;
 }
@@ -63,13 +141,17 @@ export function map3D(canvas, stage, islands, routes) {
   if (!context) throw new Error('WebGL 2 is unavailable');
   const renderer = new THREE.WebGLRenderer({ canvas, context, ...settings });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  // The chart is static between visits, so its shadows are drawn once and redrawn only when art arrives.
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  let shadowsStale = true;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(sea);
-  const sky = new THREE.HemisphereLight(0xfff9df, 0x507676, 2);
+  const sky = new THREE.HemisphereLight(0xfff9df, 0x46706f, 1.75);
   scene.add(sky);
-  const sun = new THREE.DirectionalLight(0xfff1d2, 2.25);
-  sun.position.set(-40, 65, -26);
-  scene.add(sun);
+  const sun = new THREE.DirectionalLight(0xffecc8, 2.6);
+  scene.add(sun, sun.target);
 
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 1400);
   const controls = new OrbitControls(camera, canvas);
@@ -85,10 +167,27 @@ export function map3D(canvas, stage, islands, routes) {
   controls.enablePan = true;
 
   const overview = extent(islands);
+  {
+    const reach = Math.hypot(overview.width, overview.depth)/2 + 12;
+    const toSun = new THREE.Vector3(-40, 65, -26).normalize();
+    sun.target.position.set(overview.x, 0, overview.z);
+    sun.position.copy(toSun.multiplyScalar(reach + 60)).add(sun.target.position);
+    sun.castShadow = true;
+    const map = innerWidth < 700 ? 1024 : 2048;
+    sun.shadow.mapSize.set(map, map);
+    Object.assign(sun.shadow.camera, {left:-reach, right:reach, top:reach, bottom:-reach, near:1, far:2*reach + 120});
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.shadow.radius = 3; sun.shadow.bias = -.0006; sun.shadow.normalBias = .06;
+  }
   let frame = overview;
   const walk = shoreWalk(canvas,scene,renderer,controls);
   let disposed = false;
-  const draw = () => {if(!disposed && !walk.active) renderer.render(scene, camera);};
+  const draw = () => {
+    if (disposed || walk.active) return;
+    if (shadowsStale) { renderer.shadowMap.needsUpdate = true; shadowsStale = false; }
+    renderer.render(scene, camera);
+  };
+  const artArrived = () => { shadowsStale = true; draw(); };
   const geometries = new Map();
   const materials = new Map();
   const markers = [];
@@ -109,39 +208,46 @@ export function map3D(canvas, stage, islands, routes) {
     return mesh;
   }
 
-  function material(color, emissive) {
-    const key = `${color}:${emissive ?? ''}`;
-    if (!materials.has(key)) materials.set(key, new THREE.MeshStandardMaterial({
-      color, roughness:.86, ...(emissive ? {emissive, emissiveIntensity:.9} : {}),
-    }));
+  // Colour comes straight from the piece; the finish adds grain and a roughness suited to the shape.
+  function material(color, emissive, kind = 'wall') {
+    const key = `${color}:${emissive ?? ''}:${kind}`;
+    if (!materials.has(key)) materials.set(key, emissive
+      ? new THREE.MeshStandardMaterial({ color, roughness:.45, emissive, emissiveIntensity:.9 })
+      : coastalMaterial({ color, roughness: kind === 'land' ? .96 : kind === 'roof' ? .7 : .84 }, kind === 'land'));
     return materials.get(key);
   }
 
-  function geometry(shape, size) {
-    const key = `${shape}:${size.join(',')}`;
+  function geometry(shape, size, kind, grounded) {
+    const key = `${shape}:${size.join(',')}:${kind}:${grounded ? 1 : 0}`;
     if (!geometries.has(key)) {
       let made;
-      if (shape === 'box') made = new THREE.BoxGeometry(...size);
-      if (shape === 'prism') made = makePrism(...size);
-      if (shape === 'cylinder') made = new THREE.CylinderGeometry(...size, 16);
-      if (shape === 'cone') made = new THREE.ConeGeometry(...size, 12);
-      if (shape === 'sphere') made = new THREE.SphereGeometry(size[0], 12, 8);
+      if (shape === 'box') made = roundedBox(size, kind, grounded);
+      if (shape === 'prism') made = bevelledPrism(...size);
+      if (shape === 'cylinder') made = new THREE.CylinderGeometry(...size, 32);
+      if (shape === 'cone') made = new THREE.ConeGeometry(...size, 32);
+      if (shape === 'sphere') made = new THREE.SphereGeometry(size[0], 24, 16);
       geometries.set(key, made);
     }
     return geometries.get(key);
   }
 
-  function addShape(group, part, surface) {
+  function addShape(group, part, surface, kind = 'part', grounded = false) {
     const { shape, size, position:[x,y,z], rotation_y:angle = 0 } = part;
     const h = shape === 'sphere' ? 2*size[0] : shape === 'cylinder' ? size[2] : size[1];
-    const mesh = new THREE.Mesh(geometry(shape,size),surface);
+    const mesh = new THREE.Mesh(geometry(shape,size,kind,grounded),surface);
     mesh.position.set(x,y+h/2,z);
     mesh.rotation.y = angle * Math.PI / 180;
+    // Glowing beacons are light sources: they never throw a shadow.
+    mesh.castShadow = !(!Array.isArray(surface) && surface.emissive?.getHex() > 0);
+    mesh.receiveShadow = true;
     group.add(mesh);
     return mesh;
   }
+  const pads = [];
+  const groundAt = (island, x, z) => island.land.reduce((top, {position:[u,v], size:[w,h,d]}) =>
+    Math.abs(x-u) <= w/2 && Math.abs(z-v) <= d/2 ? Math.max(top, h) : top, 0);
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1800,1800), new THREE.MeshBasicMaterial({color:sea}));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1800,1800), chartWater(islands));
   floor.rotation.x = -Math.PI/2;
   floor.position.set(overview.x,-.12,overview.z);
   scene.add(floor);
@@ -168,22 +274,29 @@ export function map3D(canvas, stage, islands, routes) {
     group.userData.id = island.id;
     scene.add(group);
     markers.push({id:island.id, mesh:flatCircle(x,.035,z,21,surround,ring)});
-    flatCircle(x,.005,z,19,new THREE.MeshBasicMaterial({color:0x1e4a50}));
-    flatCircle(x,.012,z,16.7,new THREE.MeshBasicMaterial({color:0x28575a}));
     for (const {size,position:[u,v]} of island.land) {
       const [top,side] = terrainColors(island,size[1]);
-      const m = material(side);
-      const cube = addShape(group,{shape:'box',size,position:[u,0,v]},[m,m,material(top),m,m,m]);
+      const m = material(side,undefined,'land');
+      const cube = addShape(group,{shape:'box',size,position:[u,0,v]},[m,m,material(top,undefined,'land'),m,m,m],'land',true);
       hitTargets.push(cube);
     }
-    for (const part of island.primitives) hitTargets.push(addShape(group,part,material(part.color,part.emissive)));
+    for (const part of island.primitives) {
+      const [px,py,pz] = part.position;
+      const grounded = !part.emissive && Math.abs(groundAt(island,px,pz) - py) < .05;
+      const kind = part.shape === 'prism' || part.shape === 'cone' ? 'roof' : 'wall';
+      hitTargets.push(addShape(group,part,material(part.color,part.emissive,kind),'part',grounded));
+      if (grounded && !island.art && !isSaltwind(island)) {
+        const [w,d] = footprint(part);
+        pads.push({x:x+px, y:py, z:z+pz, w:w+2.2, d:d+2.2, angle:(part.rotation_y ?? 0)*Math.PI/180});
+      }
+    }
 
     const deck = dock(island.dock);
-    hitTargets.push(addShape(group,{shape:'box',...deck},material(0xac805a)));
+    hitTargets.push(addShape(group,{shape:'box',...deck},material(0xac805a),'part',true));
     const [dx,dz] = SIDE_VECTOR[island.dock];
     for (const axial of [11,14,15.5]) {
       for (const lateral of [-1.5,1.5]) {
-        addShape(group,{shape:'box',size:[.5,1,.5],position:[dx*axial+dz*lateral,0,dz*axial+dx*lateral]},material(0x6f5545));
+        addShape(group,{shape:'box',size:[.5,1,.5],position:[dx*axial+dz*lateral,0,dz*axial+dx*lateral]},material(0x6f5545),'part',true);
       }
     }
     const boards = [];
@@ -200,7 +313,21 @@ export function map3D(canvas, stage, islands, routes) {
     sprite.scale.set(7.2,7.2,1);
     group.add(sprite);
     if(island.art)buildFinishedIsland(group,island,makePrism);
-    else if(isSaltwind(island))finishIsland(group,draw,canvas);
+    else if(isSaltwind(island))finishIsland(group,artArrived,canvas);
+  }
+
+  // One instanced batch of contact shadows under every grounded part.
+  if (pads.length) {
+    const padMaterial = new THREE.MeshBasicMaterial({ color:0x0d1d17, map:occlusionTexture(), transparent:true, opacity:.5,
+      depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+    const padMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2), padMaterial, pads.length);
+    const place = new THREE.Object3D();
+    pads.forEach(({x,y,z,w,d,angle},i) => {
+      place.position.set(x,y+.02,z); place.rotation.set(0,angle,0); place.scale.set(w,1,d); place.updateMatrix();
+      padMesh.setMatrixAt(i,place.matrix);
+    });
+    padMesh.renderOrder = 1;
+    scene.add(padMesh);
   }
 
   for (const route of routes) {

@@ -82,16 +82,17 @@ export function harborWeather(scene,renderer){
     }
     flock.add(bird);
   }
-  flock.visible=false;scene.add(flock);let active=false,start=0;
+  flock.visible=false;scene.add(flock);let active=false,start=0,chartShadows=null;
   return {
     enter(i){
-      if(!i.art && !isSaltwind(i))return;
-      active=true;start=performance.now();sky.visible=light.visible=flock.visible=true;
+      // Every island gets the harbour sky, sun and shadows; only signed-off art adds the guided stops.
+      active=true;chartShadows=renderer.shadowMap.enabled;start=performance.now();sky.visible=light.visible=flock.visible=true;
       sky.position.set(i.center.x,0,i.center.z);
       light.position.set(i.center.x-17,25,i.center.z+18);light.target.position.set(i.center.x,1,i.center.z);
       flock.position.set(i.center.x,0,i.center.z);
-      prior=scene.children.filter(o=>o.isLight&&o!==light).map(o=>[o,o.intensity]);
-      for(const [o] of prior)o.intensity=o.isHemisphereLight?1.55:.20;
+      prior=scene.children.filter(o=>o.isLight&&o!==light).map(o=>[o,o.intensity,o.castShadow]);
+      // The chart's own sun dims to a fill on shore and stops casting, so only one shadow map is sampled.
+      for(const [o] of prior){o.intensity=o.isHemisphereLight?1.55:.20;o.castShadow=false;}
       renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
     },
     tick(now){
@@ -101,6 +102,6 @@ export function harborWeather(scene,renderer){
       const t=(now-start)*.001;sky.material.uniforms.time.value=t;
       flock.children.forEach((b,j)=>{const a=t*.075+j*.16;b.position.set(12*Math.sin(a)-12+j*1.4,8.6+1.2*Math.sin(a*2+j),-19-6*Math.cos(a)-j*.6);b.rotation.y=1.3-a;b.children.forEach((w,k)=>w.rotation.z=(k?1:-1)*(.12+.31*Math.sin(t*2.2+j)));});
     },
-    leave(){if(!active)return;active=false;light.userData.ready=false;sky.visible=light.visible=flock.visible=false;renderer.shadowMap.enabled=false;for(const [o,v] of prior)o.intensity=v;prior=[];}
+    leave(){if(!active)return;active=false;light.userData.ready=false;sky.visible=light.visible=flock.visible=false;renderer.shadowMap.enabled=Boolean(chartShadows);renderer.shadowMap.needsUpdate=true;for(const [o,v,cast] of prior){o.intensity=v;o.castShadow=cast;}prior=[];}
   };
 }

@@ -4,7 +4,7 @@ import { walkHeight } from './walk-ground.js';
 
 const radians = T.MathUtils.degToRad;
 // Material grain lives in island space so repeated models keep a consistent scale on foot.
-function coastalMaterial(options, ground=false) {
+export function coastalMaterial(options, ground=false) {
   const material = new T.MeshStandardMaterial(options);
   material.onBeforeCompile = shader => {
     shader.vertexShader = 'varying vec3 coastPosition;\n' + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>

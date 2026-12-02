@@ -69,7 +69,7 @@ export function shoreWalk(canvas, scene, renderer, controls) {
   function start(next){
     stop();island=next;controls.enabled=false;canvas.style.touchAction='none';
     const scenic=!!island.art||isSaltwind(island);
-    sea.material.uniforms.harbor.value=scenic?1:0;
+    sea.material.uniforms.harbor.value=1;
     sea.material.uniforms.shelfCount.value=island.land.length;
     island.land.forEach(({position:[x,z],size:[w,,d]},i)=>sea.material.uniforms.shelves.value[i].set(x,z,w/2,d/2));
     sea.material.uniforms.origin.value.set(island.center.x,island.center.z);
