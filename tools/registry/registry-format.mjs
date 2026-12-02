@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { credit, addedCredit } from './history.mjs';
+import { readBerths } from './atlas-berths.mjs';
 import { writeBoardPreviews } from './board-previews.mjs';
 import { loadProject } from '../desk-check/lib/common.mjs';
 // Builds islands/index.json from the island files and the git history. The file
@@ -82,6 +83,7 @@ export function main() {
     process.exitCode = 1;
     return;
   }
+  index.berths = readBerths(ROOT);
   const next = serialize(index);
   const target = join(dir, 'index.json');
   let prev = '';

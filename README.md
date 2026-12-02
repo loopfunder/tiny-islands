@@ -79,3 +79,14 @@ Code and documentation use [Apache 2.0](LICENSE). Island contributions use
 [SECURITY.md](SECURITY.md) for reporting.
 
 For detailed scenery and named walking viewpoints, see [Build a finished island](docs/FINISHED-SCENES.md).
+
+
+## Follow the harbour register
+
+The harbour register sits beneath the sea chart. Its six columns correspond to the atlas coordinates. Select any issued berth to read its brief. Open berths link directly to their reservation on the desk. Occupied berths give the island name, builder and a link into the original sea chart. The currently issued commissions supply dock, land and beacon constraints. A tier or time estimate appears only when the published commission includes it.
+
+Happening now follows claims, submissions and checks. An acceptance appears on the sea chart when its public island file arrives. A withdrawal removes the old island while the next Pages build is pending. If the desk is unavailable, the published atlas and its open commissions remain available. Visitors can choose whether to show other visitors on the berth chart. Reduced motion starts visitor sharing and replay playback switched off.
+
+Open [the atlas replay](./?replay=1) to see installations and withdrawals in order. Pause, scrub, change speed or return to live. Earlier withdrawn islands appear as historical markers. Missing dates are labelled when the desk is offline. The [recorded atlas history](shots/atlas-history/replay.webm) and [poster](shots/atlas-history/replay.jpg) accompany the existing Saltwind scenery.
+
+For local verification, build the index with `npm run registry` and serve the repository. With an existing installation of Playwright and Chromium, run `node tools/verify-atlas.mjs http://localhost:8080/`. To regenerate the recorded history, run `node tools/make-replay.mjs http://localhost:8080/` with ffmpeg available. Set `PLAYWRIGHT_MODULE` and `CHROMIUM_PATH` to use specific installed tools. An optional second capture argument selects an output directory. The default is `shots/atlas-history`.

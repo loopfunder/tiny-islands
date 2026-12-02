@@ -14,10 +14,11 @@
   <meta property="og:image:alt" content="An illustrated sea chart of green islands, stone harbours and golden beacons.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./src/pennant.svg" type="image/svg+xml">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Qvtpj9dqbDfT3CyUqh/xkOt4IWsXO+QZHOTOi7vn2Mo='; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://loopfunder.com/js/world-presence.js 'sha256-Qvtpj9dqbDfT3CyUqh/xkOt4IWsXO+QZHOTOi7vn2Mo='; style-src 'self'; img-src 'self' data:; connect-src 'self' https://loopfunder.com/api/desk; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Tiny Islands — A living archipelago</title>
   <link rel="stylesheet" href="./src/desk-kit.css">
   <link rel="stylesheet" href="./src/style.css">
+  <link rel="stylesheet" href="./src/atlas-world.css">
   <script type="importmap">
     {
       "imports": {
@@ -61,7 +62,7 @@
         <div class="legend" aria-hidden="true"><span class="legend-ferry"></span> Ferry line <span class="legend-light"></span> Beacon</div>
       </div>
       <div class="map-bar">
-        <p id="map-hint">Select an island on the chart or in the index.</p>
+        <p id="map-hint">Select an island on the chart or in the index.</p><a href="#berth-chart">Find an open berth</a>
         <div class="controls" role="group" aria-label="Map camera">
           <button id="overview" type="button">Overview</button>
           <button id="rotate-left" type="button" aria-label="Rotate left">↶</button>
@@ -74,6 +75,16 @@
       <p id="world-description" class="chart-description" aria-live="polite">Loading the archipelago.</p>
     </section>
 
+    <section id="berth-chart" class="map berth-chart" aria-labelledby="berth-heading">
+      <div class="section-head"><h2 id="berth-heading">Harbour register</h2><a id="replay-link" href="./?replay=1">Replay the atlas</a></div>
+      <div id="atlas-live"><h3>Happening now</h3><ul id="activity-list" aria-live="polite"></ul>
+        <button id="visitors" type="button" aria-pressed="false">Show visitors</button> <span id="visitor-count"></span></div>
+      <div id="replay-panel" hidden><label for="scrubber">Island history</label><input id="scrubber" type="range" min="0" max="0" value="0" disabled>
+        <div class="atlas-actions"><button id="play" type="button" disabled>Play</button><label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
+        <button id="back-live" type="button">Back to live</button></div><p id="replay-status"></p><small id="replay-source"></small></div>
+      <p id="berth-note"></p><div id="berth-grid" aria-label="Atlas berths"></div>
+      <section id="berth-detail" aria-labelledby="berth-title" hidden><h3 id="berth-title" tabindex="-1"></h3><div id="berth-content"></div></section>
+    </section>
     <section class="directory" id="islands" aria-labelledby="directory-title">
       <div class="section-head">
         <div><p class="eyebrow micro">02 / Field records</p><h2 id="directory-title">Island index</h2></div>

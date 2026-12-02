@@ -1,0 +1,30 @@
+.berth-chart { margin-block: 2rem; }
+.berth-chart h3 { margin: .3rem 0; }
+.berth-chart .section-head a,.atlas-actions button,#visitors { color: var(--ink, #173c37); }
+.berth-chart button,.berth-chart select { font: inherit; cursor: pointer; }
+#activity-list { padding-left: 1.2rem; }
+#berth-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; padding:6px; background:#234f54; border-radius:3px; }
+.berth-cell { min-width:0; min-height:4em; padding:.45em; border:1px solid #709694; background:#2b5d60; color:#eff4e8; text-align:left; overflow-wrap:anywhere; }
+.berth-cell strong,.berth-cell small { display:block; }
+.berth-cell[data-state=built] { background:#40674f; }
+.berth-cell[data-state=claimed],.berth-cell[data-state=accepted] { background:#665838; }
+.berth-cell:is([data-state=submitted],[data-state=checked],[data-state=agreeing]) { animation:mark-review 1.6s ease-in-out infinite alternate; }
+.berth-cell.placed { animation:mark-arrival 1.4s ease-out; }
+@keyframes mark-review { from { box-shadow:inset 0 0 0 1px #a29660; } to { box-shadow:inset 0 0 0 3px #f4d58b; } }
+@keyframes mark-arrival { from { box-shadow:inset 0 0 0 4px #f4d58b; } to { box-shadow:inset 0 0 0 1px #719d84; } }
+.berth-cell[data-state=empty] { background:transparent; border:1px dashed #668987; }
+.berth-cell[aria-pressed=true] { outline:2px solid #f4ce81; outline-offset:-3px; }
+.berth-cell .peer { color:#ffdb83; font-size:.8em; }
+#berth-detail { padding:1rem 0; border-bottom:1px solid #81968a; }
+#berth-detail img { width:160px; height:120px; object-fit:contain; float:right; margin:0 0 .5rem 1rem; }
+#berth-detail:after { content:""; display:table; clear:both; }
+#berth-detail a { display:inline-block; padding:.6rem 0; }
+#berth-content p { max-width:70ch; }
+.atlas-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+#scrubber { display:block; width:100%; margin:.7rem 0; accent-color:#325c50; }
+#replay-panel { padding-bottom:1rem; }
+.atlas-replay .intro,.atlas-replay #island-map,.atlas-replay .directory,.atlas-replay .join,.atlas-replay #atlas-live { display:none; }
+@media(max-width:580px){.berth-cell{font-size:11px;padding:4px}.berth-cell small{font-size:10px} #berth-grid{gap:2px;padding:3px} #berth-detail img{width:100px;height:75px}}
+@media(prefers-reduced-motion:reduce){.berth-cell,.berth-cell.placed,.berth-cell:is([data-state=submitted],[data-state=checked],[data-state=agreeing]){animation:none}}
+.berth-cell img { width:100%; max-height:52px; aspect-ratio:4 / 3; object-fit:contain; display:block; }
+@media(max-width:580px){.berth-cell img{max-height:36px}}

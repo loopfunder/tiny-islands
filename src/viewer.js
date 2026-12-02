@@ -87,7 +87,8 @@ export function map3D(canvas, stage, islands, routes) {
   const overview = extent(islands);
   let frame = overview;
   const walk = shoreWalk(canvas,scene,renderer,controls);
-  const draw = () => {if(!walk.active) renderer.render(scene, camera);};
+  let disposed = false;
+  const draw = () => {if(!disposed && !walk.active) renderer.render(scene, camera);};
   const geometries = new Map();
   const materials = new Map();
   const markers = [];
@@ -265,14 +266,28 @@ export function map3D(canvas, stage, islands, routes) {
 
   focus();
   controls.addEventListener('change', draw);
-  new ResizeObserver(resize).observe(stage);
+  const observer = new ResizeObserver(resize);
+  observer.observe(stage);
   const ray = new THREE.Raycaster();
   installPicker(canvas, (x,z) => {
     if (walk.active) return null;
     ray.setFromCamera(new THREE.Vector2(x/canvas.clientWidth*2-1,1-z/canvas.clientHeight*2),camera);
     return ray.intersectObjects(hitTargets)[0]?.object.parent?.userData.id;
   });
-  return { focus, rotate, zoom, walk };
+  return { focus, rotate, zoom, walk, dispose() {
+    disposed = true;
+    walk.stop(); observer.disconnect(); controls.dispose();
+    const resources = new Set();
+    scene.traverse(object => {
+      if (object.geometry) resources.add(object.geometry);
+      for (const material of [].concat(object.material ?? [])) {
+        resources.add(material);
+        for (const value of Object.values(material)) if (value?.isTexture) resources.add(value);
+      }
+    });
+    for (const resource of resources) resource.dispose();
+    renderer.dispose(); renderer.forceContextLoss();
+  } };
 }
 
 export function map2D(canvas, stage, islands, routes) {
@@ -340,8 +355,10 @@ export function map2D(canvas, stage, islands, routes) {
     const pz = v*Math.cos(angle)-u*Math.sin(angle)+view.z;
     return islands.find(i => Math.hypot(i.center.x-px,i.center.z-pz) < 19)?.id;
   });
-  new ResizeObserver(draw).observe(stage);
+  const observer = new ResizeObserver(draw);
+  observer.observe(stage);
   return {
+    dispose() { observer.disconnect(); },
     focus(island) { view = focusSize(island,overview); selected = island?.id; zoom = 1; angle = 0; draw(); },
     rotate(direction) { angle += direction*Math.PI/9; draw(); },
     zoom(direction) { zoom = Math.max(.6,Math.min(4,zoom*1.25**direction)); draw(); },

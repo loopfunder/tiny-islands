@@ -1,3 +1,4 @@
+import { startLiveAtlas } from './atlas-world.js';
 import { artError } from './art-format.js';
 import { authorLine, bounds, ferryRoutes, islandCenter, isIslandId, registryEntries, SHAPE_ARITY, SIDES } from './geometry.js';
 import { map2D, map3D } from './viewer.js';
@@ -30,19 +31,31 @@ function safeIsland(entry, data) {
     shapes: data.land.length + data.primitives.length + 1, center: islandCenter(entry.id) };
 }
 
-async function loadIslands() {
-  const response = await fetch(new URL('../islands/index.json', import.meta.url));
+let lastIndexText, lastData, geometryReadAt = 0;
+async function loadIslands(signal, force = false) {
+  const response = await fetch(new URL('../islands/index.json', import.meta.url), {signal,cache:'no-cache'});
   if (!response.ok) throw new Error('Island directory is unavailable.');
-  const index = await response.json();
+  const raw = await response.text();
+  if (!force && raw === lastIndexText && lastData && !lastData.missing && Date.now()-geometryReadAt < 60000) return lastData;
+  const index = JSON.parse(raw);
   if (!Array.isArray(index?.islands)) throw new Error('Island directory is invalid.');
   const entries = registryEntries(index);
   const results = await Promise.allSettled(entries.map(async e => {
-    const response = await fetch(new URL(`../${e.file}`, import.meta.url));
+    const response = await fetch(new URL(`../${e.file}`, import.meta.url), {signal,cache:'no-cache'});
     if (!response.ok) return null;
     return safeIsland(e, await response.json());
   }));
   const islands = results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []);
-  return { islands, missing: entries.length - islands.length };
+  if (signal?.aborted) throw signal.reason;
+  const available = new Map(islands.map(i=>[i.id,i]));
+  for (const entry of entries) {
+    const previous = lastData?.islands.find(i=>i.id===entry.id && i.title===entry.title && i.author===entry.author);
+    if (!available.has(entry.id) && previous) available.set(entry.id,previous);
+  }
+  lastIndexText = raw; geometryReadAt = Date.now();
+  return lastData = { islands:[...available.values()], listed:entries.map(e=>e.id), berths:index.berths ?? [],
+    missing:entries.length-islands.length };
+
 }
 
 function islandSeal(island) {
@@ -153,14 +166,36 @@ function note(text) {
   $('load-note').hidden = false;
 }
 
-async function start() {
-  let data;
-  try {
-    data = await loadIslands();
-  } catch {
+const coverTemplate = document.querySelector('.cover').cloneNode(true);
+let endScene = () => {};
+function showIslands(data, initial = false) {
+  endScene();
+  const lifetime = new AbortController();
+  const listeners = {signal:lifetime.signal};
+  let scene;
+  endScene = () => {
+    lifetime.abort();
+    scene?.dispose();
+    document.body.classList.remove('on-shore');
+    $('shore-controls').hidden = true;
+    list.replaceChildren();
+    for (const id of ['world','chart']) {
+      const old=$(id), fresh=old.cloneNode(false);
+      old.replaceWith(fresh);
+    }
+    document.querySelector('.cover').replaceWith(coverTemplate.cloneNode(true));
+  };
+  $('world').hidden = false; $('chart').hidden = true;
+  $('load-note').hidden = true; $('map-state').hidden = false;
+  $('set-sail').textContent = 'Visit an island →';
+  $('set-sail').disabled = $('next-port').disabled = $('port-copy').disabled = true;
+  $('walk-port').hidden = true;
+  $('port-stats').replaceChildren();
+  for (const btn of document.querySelectorAll('.controls button')) btn.disabled = false;
+  if (!data) {
     $('world-description').textContent = 'The island directory could not load.';
     $('chart-totals').textContent = 'Chart unavailable';
-    state('Chart unavailable', 'The island directory could not load. Refresh to try again.');
+    state('Chart unavailable','Waiting for the published island directory.');
     note('The island records are temporarily unavailable.');
     return;
   }
@@ -192,6 +227,7 @@ async function start() {
     viewer = map2D($('chart'), stage, islands, routes);
   }
 
+  scene = viewer;
   let port;
   function visit(island) {
     location.hash = island.id;
@@ -218,7 +254,7 @@ async function start() {
   $('walk-port').onclick=()=>{location.hash='walk-'+port.id;};
   function leaveShore(){location.hash=port.id;requestAnimationFrame(()=>$('walk-port').focus({preventScroll:true}));}
   $('leave-shore').onclick=leaveShore;
-  window.addEventListener('keydown',e=>{if(e.key==='Escape' && viewer.walk?.active)leaveShore();});
+  window.addEventListener('keydown',e=>{if(e.key==='Escape' && viewer.walk?.active)leaveShore();},listeners);
 
   function applyHash() {
     const route = location.hash.slice(1);
@@ -260,15 +296,15 @@ async function start() {
   }
 
   for (const [id, [method, direction]] of Object.entries(controls)) {
-    $(id).addEventListener('click', () => viewer[method](direction));
+    $(id).addEventListener('click', () => viewer[method](direction), listeners);
   }
   $('overview').addEventListener('click', () => {
     if (location.hash) history.pushState(null, '', location.pathname + location.search);
     applyHash();
-  });
-  window.addEventListener('hashchange', applyHash);
+  },listeners);
+  window.addEventListener('hashchange', applyHash, listeners);
   applyHash();
-  if (entries.has(location.hash.slice(1))) $('island-map').scrollIntoView({block:'start'});
+  if (initial && entries.has(location.hash.slice(1))) $('island-map').scrollIntoView({block:'start'});
 }
 
-start();
+startLiveAtlas({loadIslands, showIslands});
